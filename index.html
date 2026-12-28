@@ -1,0 +1,4970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lamsex</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0b0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lampsex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --accent: #cba35a;
+        --accent-strong: #e6c07d;
+        --accent-soft: rgba(203, 163, 90, 0.35);
+        --ink: #f2f1ed;
+        --ink-muted: #9a9ba8;
+        --panel: rgba(19, 20, 26, 0.88);
+        --panel-border: rgba(255, 255, 255, 0.08);
+        --field: rgba(9, 10, 14, 0.65);
+        --field-border: rgba(255, 255, 255, 0.12);
+        --danger: #e2645f;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Quita el recuadro azul que el navegador dibuja por defecto al hacer
+       click/tap en botones (outline/tap-highlight nativo). Los estados de
+       foco accesibles ya están definidos explícitamente con :focus-visible
+       en los elementos que lo necesitan, así que este reset no afecta la
+       accesibilidad. */
+    button {
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    html, body {
+        height: 100%;
+    }
+
+    body {
+        color: #fff;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    /* ============================================
+       VISTA 1: AVISO DE EDAD
+       ============================================ */
+    body.view-login {
+        background: radial-gradient(ellipse 900px 700px at 50% 38%, #17151c 0%, #0b0b0e 60%, #08080a 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        overflow-x: hidden;
+        position: relative;
+        transition: background 1s cubic-bezier(0.4, 0, 0.2, 1);
+        user-select: none;
+        padding: 20px;
+    }
+
+    #galleryPage { display: none; }
+    body.view-gallery #loginPage { display: none; }
+    body.view-gallery #galleryPage { display: block; }
+
+    /* Escena: contiene únicamente el formulario, centrado en el viewport */
+    .scene {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 340px;
+        padding-top: 0;
+    }
+
+    /* Formulario de Login */
+    .login-form {
+        background: var(--panel);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--panel-border);
+        padding: clamp(30px, 4vw, 40px);
+        border-radius: 14px;
+        width: 100%;
+        max-width: 340px;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.05);
+
+        z-index: 20;
+        margin-top: 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Resplandor cálido que "alumbra" el formulario cuando la lámpara se enciende */
+    .login-form::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 50% -10%,
+            rgba(230, 192, 125, 0.16) 0%,
+            rgba(203, 163, 90, 0.06) 40%,
+            rgba(203, 163, 90, 0) 75%);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .login-form > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    @keyframes flicker {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.94; }
+        76% { opacity: 0.9; }
+        78% { opacity: 1; }
+    }
+
+    .form-eyebrow {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 2.2px;
+        margin-bottom: 10px;
+    }
+
+    .login-form h2 {
+        font-family: 'Fraunces', serif;
+        font-optical-sizing: auto;
+        font-size: clamp(1.55rem, 2.5vw, 1.85rem);
+        font-weight: 600;
+        color: var(--ink);
+        text-align: center;
+        letter-spacing: 0.2px;
+        line-height: 1.2;
+    }
+
+    .form-subtitle {
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        text-align: center;
+        margin-top: 6px;
+        margin-bottom: 26px;
+        line-height: 1.5;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+        margin-bottom: 7px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 500;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 8px;
+        color: var(--ink);
+        font-size: 0.9rem;
+        outline: none;
+        transition: all 0.25s ease;
+    }
+
+    .form-group input::placeholder {
+        color: rgba(154, 155, 168, 0.55);
+    }
+
+    .form-group input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+        background: rgba(9, 10, 14, 0.9);
+    }
+
+    .form-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 4px 0 22px;
+        font-size: 0.8rem;
+    }
+
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--ink-muted);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .remember-me input {
+        width: 14px;
+        height: 14px;
+        accent-color: var(--accent);
+        cursor: pointer;
+    }
+
+    .form-options a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .form-options a:hover,
+    .form-options a:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .form-options a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
+    .login-btn {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        border: none;
+        border-radius: 8px;
+        color: #1a1508;
+        font-weight: 600;
+        font-size: 0.92rem;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+        margin-top: 2px;
+        box-shadow: 0 4px 15px rgba(203, 163, 90, 0.25);
+    }
+
+    .login-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(203, 163, 90, 0.35);
+    }
+
+    .login-btn:active:not(:disabled) {
+        transform: translateY(1px);
+    }
+
+    .login-btn:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+    }
+
+    .login-btn:disabled {
+        opacity: 0.8;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .form-footer {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+    }
+
+    .form-footer a {
+        color: var(--accent);
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    .form-footer a:hover,
+    .form-footer a:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .form-footer a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
+    /* Formulario de administrador: comparte estilo con .login-form,
+       pero permanece oculto hasta que se pulsa el candado */
+    .admin-login-form {
+        display: none;
+    }
+
+    .scene.mode-admin #ageGateCard {
+        display: none;
+    }
+
+    .scene.mode-admin #loginCard {
+        display: block;
+    }
+
+    /* Botones de la verificación de edad */
+    .age-gate-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn-decline {
+        width: 100%;
+        padding: 12px;
+        background: transparent;
+        border: 1px solid var(--field-border);
+        border-radius: 8px;
+        color: var(--ink-muted);
+        font-weight: 500;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-decline:hover,
+    .btn-decline:focus-visible {
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+
+    .form-error {
+        color: #ff8f8f;
+        font-size: 0.76rem;
+        margin: -10px 0 14px;
+        line-height: 1.4;
+        display: none;
+    }
+
+    .form-error.visible {
+        display: block;
+    }
+
+    /* ============================================
+       Footer de la página de login: barra fija al pie
+       con el texto de ayuda a la izquierda/centro y el
+       candado de administrador a la derecha, en vez de
+       un círculo suelto flotando sobre el contenido.
+       ============================================ */
+    .login-footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+        /* Por encima del banner de instalación PWA (z-index: 9999), que
+           en móvil ocupa todo el ancho inferior y lo taparía por completo. */
+        z-index: 10000;
+    }
+
+    /* Candado discreto: único punto de entrada al login de administrador */
+    .admin-lock-btn {
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.28);
+        font-size: 0.95rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: opacity 0.3s ease, color 0.3s ease, background 0.3s ease;
+    }
+
+    .admin-lock-btn:hover,
+    .admin-lock-btn:focus-visible {
+        color: rgba(255, 255, 255, 0.8);
+        background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* ============================================
+       VISTA 2: PANEL DE ADMINISTRACIÓN (galería)
+       ============================================ */
+    body.view-gallery {
+        height: auto;
+        min-height: 100dvh;
+        background:
+            radial-gradient(ellipse 1100px 800px at 50% 0%, #1a171f 0%, #0b0b0e 55%, #08080a 100%)
+            top center / 100% 800px no-repeat #08080a;
+        padding: 32px 20px 70px;
+    }
+
+    /* ============================================
+       HEADER DE NAVEGACIÓN (menú hamburguesa)
+       ============================================ */
+    .site-nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(11, 11, 14, 0.82);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--panel-border);
+    }
+
+    .site-nav-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 14px 30px;
+    }
+
+    .site-nav-brand {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        font-size: 1.05rem;
+        color: var(--ink);
+        letter-spacing: 0.2px;
+        margin-right: auto;
+    }
+
+    .site-nav-logo {
+        height: 34px;
+        width: auto;
+        display: block;
+        margin-right: auto;
+    }
+
+    .hamburger-btn {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 9px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .hamburger-btn:hover {
+        border-color: var(--accent-soft);
+    }
+
+    .hamburger-btn span {
+        display: block;
+        width: 18px;
+        height: 2px;
+        background: var(--ink);
+        border-radius: 2px;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .hamburger-btn.open span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .hamburger-btn.open span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .hamburger-btn.open span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* Oculta el botón de hamburguesa en escritorio: el menú ya se
+       muestra en fila y no necesita el toggle de móvil. */
+    @media (min-width: 721px) {
+        .hamburger-btn {
+            display: none;
+        }
+    }
+
+    .nav-menu {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .nav-link {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        color: var(--ink-muted);
+        font-size: 0.86rem;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        white-space: nowrap;
+    }
+
+    .nav-link:hover {
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-link.active {
+        color: var(--accent-strong);
+        background: rgba(203, 163, 90, 0.1);
+        border-color: var(--accent-soft);
+    }
+
+    .nav-link-18 {
+        color: var(--danger);
+        border-color: rgba(226, 100, 95, 0.35);
+    }
+
+    .nav-link-18:hover {
+        color: #fff;
+        background: rgba(226, 100, 95, 0.18);
+    }
+
+    .nav-link-18.active {
+        color: #fff;
+        background: var(--danger);
+        border-color: var(--danger);
+    }
+
+    @media (max-width: 720px) {
+        .nav-menu {
+            position: fixed;
+            top: 67px;
+            left: 0;
+            right: 0;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            background: rgba(11, 11, 14, 0.97);
+            border-bottom: 1px solid var(--panel-border);
+            padding: 10px 16px 16px;
+            transform: translateY(-8px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+        }
+
+        .nav-menu.open {
+            transform: translateY(0);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .nav-link {
+            padding: 12px 14px;
+            border-radius: 10px;
+        }
+    }
+
+    /* Header compacto en pantallas muy angostas: reduce paddings/gaps
+       para que hamburguesa + marca + avatar quepan siempre en una fila */
+    @media (max-width: 400px) {
+        .site-nav-inner {
+            padding: 12px 14px;
+            gap: 10px;
+        }
+
+        .site-nav-brand {
+            font-size: 0.95rem;
+        }
+
+        .hamburger-btn {
+            width: 34px;
+            height: 34px;
+        }
+
+        .user-avatar {
+            width: 34px;
+            height: 34px;
+            font-size: 0.72rem;
+        }
+
+        .nav-menu {
+            top: 61px;
+            padding: 8px 12px 14px;
+        }
+    }
+
+    /* Menú de usuario: avatar con iniciales + desplegable de cierre de sesión */
+    .user-menu {
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .user-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        border: 1px solid var(--field-border);
+        color: #14110a;
+        font-weight: 700;
+        font-size: 0.78rem;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .user-avatar:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .user-avatar:focus-visible {
+        outline: 2px solid var(--accent-strong);
+        outline-offset: 3px;
+    }
+
+    .user-dropdown {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        min-width: 210px;
+        background: var(--panel);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--panel-border);
+        border-radius: 14px;
+        padding: 8px;
+        box-shadow: 0 20px 45px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-8px) scale(0.97);
+        transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+        z-index: 60;
+    }
+
+    .user-dropdown.open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+    }
+
+    .user-dropdown-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px 12px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--panel-border);
+    }
+
+    .user-dropdown-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        color: #14110a;
+        font-weight: 700;
+        font-size: 0.72rem;
+        flex-shrink: 0;
+    }
+
+    .user-dropdown-name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink);
+        max-width: 140px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .user-dropdown-role {
+        font-size: 0.7rem;
+        color: var(--ink-muted);
+        margin-top: 2px;
+    }
+
+    .user-dropdown-btn {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 10px 10px;
+        background: transparent;
+        border: none;
+        border-radius: 9px;
+        color: var(--danger);
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.18s ease;
+    }
+
+    .user-dropdown-btn svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+
+    .user-dropdown-btn:hover {
+        background: rgba(226, 100, 95, 0.14);
+    }
+
+    .user-dropdown-btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 32px;
+        padding: 26px 30px;
+        background: linear-gradient(155deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01));
+        border: 1px solid var(--panel-border);
+        border-radius: 18px;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 20px 45px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+        position: relative;
+        overflow: hidden;
+    }
+
+    header::before {
+        content: '';
+        position: absolute;
+        top: -60%;
+        left: -10%;
+        width: 45%;
+        height: 220%;
+        background: radial-gradient(ellipse, rgba(203, 163, 90, 0.14) 0%, rgba(203, 163, 90, 0) 70%);
+        pointer-events: none;
+    }
+
+    .brand-eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 2.2px;
+        margin-bottom: 6px;
+    }
+
+    /* Ícono de estrella que identifica al administrador de la web */
+    .admin-star {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 15px;
+        height: 15px;
+        color: var(--accent-strong);
+        filter: drop-shadow(0 0 4px rgba(230, 192, 125, 0.6));
+        flex-shrink: 0;
+    }
+
+    .admin-star svg {
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+    }
+
+    .admin-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: rgba(203, 163, 90, 0.1);
+        border: 1px solid var(--accent-soft);
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--accent-strong);
+        letter-spacing: 0.3px;
+        margin-top: 8px;
+    }
+
+    .admin-badge .admin-star {
+        width: 13px;
+        height: 13px;
+    }
+
+    header h1 {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        letter-spacing: 0.2px;
+    }
+
+    header p {
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        margin-top: 4px;
+    }
+
+    .admin-panel-wrapper { margin-bottom: 34px; }
+
+    /* Zona de carga */
+    .upload-panel {
+        background: linear-gradient(155deg, rgba(255,255,255,0.035), rgba(255,255,255,0.008));
+        border: 1px solid var(--panel-border);
+        border-radius: 18px;
+        padding: clamp(22px, 3vw, 28px);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    .upload-panel-head h3 {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        font-size: 1.15rem;
+        margin-bottom: 4px;
+    }
+
+    .upload-panel-head p {
+        color: var(--ink-muted);
+        font-size: 0.82rem;
+        margin-bottom: 18px;
+    }
+
+    .upload-category-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .upload-cat-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 16px;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 999px;
+        color: var(--ink-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .upload-cat-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+    }
+
+    .upload-cat-btn:hover {
+        color: var(--ink);
+        border-color: var(--accent-soft);
+    }
+
+    .upload-cat-btn.active {
+        color: #14110a;
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        border-color: transparent;
+    }
+
+    .upload-cat-btn.upload-cat-adult.active {
+        color: #fff;
+        background: var(--danger);
+    }
+
+    .upload-target-hint {
+        margin-top: 16px;
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        text-align: center;
+    }
+
+    .upload-target-hint strong {
+        color: var(--accent-strong);
+        font-weight: 700;
+    }
+
+    .upload-mode-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .upload-mode-btn {
+        flex: 1;
+        padding: 9px 14px;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 10px;
+        color: var(--ink-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .upload-mode-btn:hover { color: var(--ink); border-color: var(--accent-soft); }
+
+    .upload-mode-btn.active {
+        color: #14110a;
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        border-color: transparent;
+    }
+
+    /* Toggle Fotos/Videos, exclusivo de la categoría +18 */
+    .upload-media-type-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .upload-media-type-btn {
+        flex: 1;
+        padding: 9px 14px;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 10px;
+        color: var(--ink-muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .upload-media-type-btn:hover { color: var(--ink); border-color: var(--accent-soft); }
+
+    .upload-media-type-btn.active {
+        color: #14110a;
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        border-color: transparent;
+    }
+
+    .upload-url-zone {
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 14px;
+        padding: 18px;
+    }
+
+    .upload-url-zone.hidden { display: none; }
+
+    .upload-url-zone label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 10px;
+    }
+
+    .upload-url-zone textarea {
+        width: 100%;
+        resize: vertical;
+        background: var(--field-strong, rgba(0, 0, 0, 0.25));
+        border: 1px solid var(--field-border);
+        border-radius: 10px;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 0.85rem;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+
+    .upload-url-zone .btn-primary {
+        margin-top: 12px;
+        width: 100%;
+    }
+
+    .upload-url-hint {
+        margin-top: 12px;
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        line-height: 1.5;
+    }
+
+    .danger-zone {
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px dashed var(--field-border);
+        text-align: center;
+    }
+
+    .danger-zone-btn {
+        background: transparent;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .danger-zone-btn:hover {
+        background: var(--danger);
+        color: #fff;
+    }
+
+    .users-panel {
+        background: var(--panel);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--panel-border);
+        border-radius: 14px;
+        padding: 22px 24px;
+    }
+
+    .users-panel.hidden { display: none; }
+    .admin-tab-hidden { display: none !important; }
+
+    /* Barra de pestañas del panel de administrador: agrupa Importar,
+       Permisos y Mensajes en un solo bloque compacto en vez de tres
+       paneles largos apilados uno debajo del otro. */
+    .admin-tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+
+    .admin-tab-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 10px 18px;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 999px;
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .admin-tab-btn:hover {
+        color: var(--ink);
+        border-color: var(--accent-soft);
+    }
+
+    .admin-tab-btn.active {
+        color: #14110a;
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        border-color: transparent;
+    }
+
+    .admin-tab-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--danger);
+        color: #fff;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    .admin-tab-badge.hidden { display: none; }
+
+    .admin-tabs + .upload-panel,
+    .admin-tabs + .users-panel { margin-top: 0; }
+
+    .users-panel-head h3 {
+        font-family: 'Fraunces', serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .users-panel-head p {
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        margin-bottom: 16px;
+    }
+
+    .users-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .users-empty {
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        text-align: center;
+        padding: 10px 0;
+    }
+
+    .user-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 10px;
+        padding: 10px 14px;
+    }
+
+    .user-row-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .user-row-name {
+        font-weight: 600;
+        font-size: 0.88rem;
+        color: var(--ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .user-row-status {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        width: fit-content;
+        padding: 2px 8px;
+        border-radius: 100px;
+    }
+
+    .user-row-status.granted {
+        color: #6ee7a0;
+        background: rgba(110, 231, 160, 0.14);
+    }
+
+    .user-row-status.pending {
+        color: var(--accent-strong);
+        background: var(--accent-soft);
+    }
+
+    .user-row-status.none {
+        color: var(--ink-muted);
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    .user-toggle-btn {
+        flex-shrink: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+
+    .user-toggle-btn.grant {
+        background: var(--accent);
+        color: #14131a;
+    }
+
+    .user-toggle-btn.grant:hover { background: var(--accent-strong); }
+
+    .user-toggle-btn.revoke {
+        background: transparent;
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+
+    .user-toggle-btn.revoke:hover {
+        background: var(--danger);
+        color: #fff;
+    }
+
+    .user-toggle-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .chat-row {
+        cursor: pointer;
+    }
+
+    .chat-row.unread .user-row-name {
+        color: var(--accent-strong);
+    }
+
+    .chat-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--danger);
+        margin-left: 6px;
+        vertical-align: middle;
+    }
+
+    /* ============================================
+       BOTÓN FLOTANTE + MODAL DE CHAT PRIVADO
+       ============================================ */
+    .chat-fab {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #14131a;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+        z-index: 60;
+        transition: transform 0.2s ease;
+    }
+
+    .chat-fab:hover { transform: translateY(-2px) scale(1.03); }
+    .chat-fab.hidden { display: none; }
+    .chat-fab svg { width: 24px; height: 24px; }
+
+    .chat-fab-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--danger);
+        border: 2px solid #14131a;
+    }
+
+    .chat-fab-badge.hidden { display: none; }
+
+    /* Aviso visual más notorio: la burbuja "respira" suavemente
+       mientras haya un mensaje del administrador sin leer. */
+    @keyframes chatFabPulse {
+        0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 0 rgba(226, 100, 95, 0.55); }
+        50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 8px rgba(226, 100, 95, 0); }
+    }
+
+    .chat-fab.has-unread { animation: chatFabPulse 1.8s ease-out infinite; }
+
+    .chat-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 9, 14, 0.6);
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        padding: 20px;
+        z-index: 200;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .chat-backdrop.visible {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .chat-modal {
+        width: 100%;
+        max-width: 380px;
+        height: min(560px, 80vh);
+        background: #1a1922;
+        border: 1px solid var(--panel-border);
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+    }
+
+    .chat-modal-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--panel-border);
+        flex-shrink: 0;
+    }
+
+    .chat-modal-head-info { flex: 1; min-width: 0; }
+
+    .chat-modal-head-info h3 {
+        font-family: 'Fraunces', serif;
+        font-size: 1rem;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .chat-modal-head-info p {
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .chat-modal-head .user-toggle-btn {
+        flex-shrink: 0;
+        font-size: 0.72rem;
+        padding: 6px 10px;
+    }
+
+    .chat-modal-head .user-toggle-btn.hidden { display: none; }
+
+    .chat-close-btn {
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: none;
+        background: var(--field);
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .chat-empty {
+        margin: auto;
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .chat-msg {
+        max-width: 78%;
+        padding: 8px 12px;
+        border-radius: 14px;
+        font-size: 0.85rem;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+
+    .chat-msg.theirs {
+        align-self: flex-start;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-bottom-left-radius: 4px;
+    }
+
+    .chat-msg.mine {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #14131a;
+        border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg-image {
+        max-width: 100%;
+        border-radius: 10px;
+        display: block;
+        margin-bottom: 4px;
+        cursor: zoom-in;
+    }
+
+    /* Cuando el mensaje trae una foto, la burbuja pierde el fondo/relleno
+       dorado para que la imagen no quede enmarcada en dorado */
+    .chat-msg.has-image {
+        background: transparent;
+        padding: 0;
+        border: none;
+    }
+
+    .chat-msg.has-image .chat-msg-image {
+        margin-bottom: 0;
+    }
+
+    .chat-msg.has-image .chat-msg-text {
+        margin-top: 6px;
+        padding: 8px 12px;
+        border-radius: 14px;
+    }
+
+    .chat-msg.has-image.mine .chat-msg-text {
+        background: var(--accent);
+        color: #14131a;
+        border-bottom-right-radius: 4px;
+    }
+
+    .chat-msg.has-image.theirs .chat-msg-text {
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-bottom-left-radius: 4px;
+    }
+
+    .chat-msg-text { white-space: pre-wrap; word-break: break-word; }
+    .chat-msg-link { color: var(--accent-strong); text-decoration: underline; word-break: break-all; }
+    .chat-msg-link:hover { color: var(--accent); }
+
+    /* Evita el borde/recuadro dorado que el navegador aplica por defecto al
+       enlace (outline de foco) cuando se hace click en un link dentro del
+       chat privado. */
+    .chat-msg-link,
+    .chat-msg-link:focus,
+    .chat-msg-link:active,
+    .chat-msg-link:focus-visible {
+        outline: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Burbuja que contiene un link: borde dorado propio para que resalte
+       con claridad. En los mensajes propios (mine) el fondo ya es dorado,
+       así que agregar un borde de otro tono generaba un doble contorno;
+       ahí se deja el dorado predeterminado del fondo sin borde extra. */
+    .chat-msg.theirs.has-link {
+        border: 2px solid var(--accent-strong);
+    }
+
+    /* En los mensajes propios (mine) la burbuja ya es dorada, así que el
+       link necesita texto negro para no perderse sobre ese fondo. */
+    .chat-msg.mine.has-link .chat-msg-link {
+        color: #14131a;
+        font-weight: 600;
+    }
+
+    .chat-attach-preview {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        border-top: 1px solid var(--panel-border);
+        flex-shrink: 0;
+    }
+
+    .chat-attach-preview.hidden { display: none; }
+
+    .chat-attach-preview img {
+        width: 44px;
+        height: 44px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--field-border);
+    }
+
+    .chat-attach-preview-remove {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: none;
+        background: var(--field);
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 0.8rem;
+    }
+
+    .chat-input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--panel-border);
+        flex-shrink: 0;
+    }
+
+    .chat-attach-btn {
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--field);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--ink-muted);
+    }
+
+    .chat-attach-btn svg { width: 16px; height: 16px; }
+
+    .chat-input-row input[type="text"] {
+        flex: 1;
+        min-width: 0;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 100px;
+        padding: 9px 14px;
+        color: var(--ink);
+        font-size: 0.85rem;
+    }
+
+    .chat-send-btn {
+        flex-shrink: 0;
+        background: var(--accent);
+        color: #14131a;
+        border: none;
+        border-radius: 100px;
+        padding: 9px 16px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .upload-zone {
+        background: var(--panel);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1.5px dashed var(--field-border);
+        border-radius: 16px;
+        padding: clamp(30px, 5vw, 46px);
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+        border-color: var(--accent);
+        background: rgba(203, 163, 90, 0.06);
+        transform: translateY(-1px);
+        box-shadow: 0 16px 34px rgba(0,0,0,0.3);
+    }
+
+    .upload-zone .icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: linear-gradient(155deg, rgba(203, 163, 90, 0.18), rgba(203, 163, 90, 0.04));
+        border: 1px solid var(--accent-soft);
+        font-size: 1.5rem;
+        transition: transform 0.25s ease;
+    }
+
+    .upload-zone:hover .icon,
+    .upload-zone.dragover .icon {
+        transform: scale(1.06);
+    }
+
+    .upload-zone h3 {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        font-size: 1.2rem;
+        margin-bottom: 6px;
+    }
+
+    .upload-zone p {
+        color: var(--ink-muted);
+        font-size: 0.82rem;
+    }
+
+    .upload-zone .formats {
+        display: inline-flex;
+        gap: 6px;
+        margin-top: 14px;
+    }
+
+    .upload-zone .formats span {
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+        color: var(--ink-muted);
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--field-border);
+        background: var(--field);
+    }
+
+    .upload-zone input[type="file"] { display: none; }
+
+    .hidden { display: none !important; }
+
+    /* ============================================
+       FOOTER: redes sociales
+       ============================================ */
+    .site-footer {
+        margin-top: 32px;
+        border-top: 1px solid var(--panel-border);
+        background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0));
+    }
+
+    .site-footer-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 40px 30px 34px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+        text-align: center;
+    }
+
+    .footer-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .footer-brand-logo {
+        height: 42px;
+        width: auto;
+        display: block;
+    }
+
+    .footer-brand-tag {
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+        max-width: 380px;
+        line-height: 1.5;
+    }
+
+    .footer-social {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .footer-social a {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        color: var(--ink-muted);
+        transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .footer-social a svg {
+        width: 19px;
+        height: 19px;
+        fill: currentColor;
+    }
+
+    .footer-social a:hover {
+        transform: translateY(-3px);
+        color: #fff;
+        border-color: var(--accent-soft);
+    }
+
+    .footer-social a.social-whatsapp:hover { background: #25D366; border-color: #25D366; }
+    .footer-social a.social-telegram:hover { background: #26A5E4; border-color: #26A5E4; }
+    .footer-social a.social-twitter:hover  { background: #000000; border-color: #3a3a3a; }
+    .footer-social a.social-facebook:hover { background: #1877F2; border-color: #1877F2; }
+    .footer-social a.social-snapchat:hover { background: #FFFC00; border-color: #FFFC00; color: #14110a; }
+
+    .footer-bottom {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding-top: 20px;
+        border-top: 1px solid var(--panel-border);
+    }
+
+    .footer-links {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .footer-links a {
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+        color: var(--accent-strong);
+    }
+
+    .footer-copy {
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+        opacity: 0.8;
+    }
+
+    @media (max-width: 520px) {
+        .site-footer-inner { padding: 32px 20px 26px; }
+        .footer-social a { width: 40px; height: 40px; }
+    }
+
+    .status-msg {
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+        margin: -16px 0 24px;
+        min-height: 18px;
+        transition: color 0.2s ease;
+    }
+
+    .status-msg.error { color: var(--danger); }
+    .status-msg.success { color: var(--accent-strong); }
+
+    /* Grid de fotos */
+    .gallery-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .gallery-header h2 {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        font-size: 1.25rem;
+    }
+
+    .gallery-header span {
+        color: var(--ink-muted);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--field-border);
+        background: var(--field);
+    }
+
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 24px 18px;
+    }
+
+    /* Tarjeta estilo "póster" — imagen, insignias y ficha inferior */
+    .photo-card {
+        display: flex;
+        flex-direction: column;
+        animation: cardIn 0.35s ease both;
+    }
+
+    @keyframes cardIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .photo-media {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        aspect-ratio: 2 / 3;
+        box-shadow: 0 14px 30px rgba(0,0,0,0.5);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .photo-card:hover .photo-media {
+        transform: translateY(-4px);
+        border-color: var(--accent-soft);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+
+    .photo-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.35s ease;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-user-drag: none;
+        pointer-events: none;
+    }
+
+    .photo-card:hover .photo-media img { transform: scale(1.05); }
+
+    .photo-media video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        background: #000;
+        pointer-events: none;
+    }
+
+    /* Ícono de reproducción sobre la miniatura de video */
+    .video-play-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: rgba(9, 10, 14, 0.55);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .video-play-icon svg {
+        width: 20px;
+        height: 20px;
+        margin-left: 2px;
+    }
+
+    .photo-card:hover .video-play-icon { opacity: 0; }
+
+    /* Esqueleto de carga: se muestra mientras Firestore entrega las
+       primeras fotos/videos de la sección activa */
+    .skeleton-media {
+        background: linear-gradient(100deg, rgba(255,255,255,0.03) 30%, rgba(255,255,255,0.08) 45%, rgba(255,255,255,0.03) 60%);
+        background-size: 250% 100%;
+        animation: skeletonShimmer 1.4s ease-in-out infinite;
+    }
+
+    @keyframes skeletonShimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -50% 0; }
+    }
+
+    .skeleton-card { pointer-events: none; }
+
+    /* Insignia "nuevo", arriba a la izquierda (estilo logotipo de servicio) */
+    .top-left-badges {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 2;
+    }
+
+    .badge-new {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px 8px;
+        background: rgba(203, 163, 90, 0.92);
+        border-radius: 6px;
+        font-size: 0.6rem;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        color: #14120d;
+    }
+
+    .photo-media .overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.8) 100%);
+        opacity: 0;
+        transition: opacity 0.22s ease;
+    }
+
+    .photo-card:hover .overlay,
+    .photo-card:focus-within .overlay { opacity: 1; }
+
+    .delete-btn {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        background: rgba(226, 100, 95, 0.92);
+        border: none;
+        border-radius: 8px;
+        color: #fff;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(4px);
+        transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+        z-index: 2;
+    }
+
+    .photo-card:hover .delete-btn,
+    .photo-card:focus-within .delete-btn { opacity: 1; transform: translateY(0); }
+
+    .delete-btn:hover { background: #ff6f68; }
+    .delete-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+    .download-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        background: rgba(203, 163, 90, 0.92);
+        border: none;
+        border-radius: 7px;
+        color: #14131a;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+        flex-shrink: 0;
+    }
+
+    .download-btn:hover { background: var(--accent-strong); transform: translateY(-1px); }
+    .download-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; }
+
+    /* Ficha bajo la imagen, estilo metadatos de catálogo */
+    .photo-info {
+        padding: 10px 2px 0;
+    }
+
+    .photo-meta {
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--ink-muted);
+        font-size: 0.9rem;
+        border: 1px solid var(--panel-border);
+        border-radius: 14px;
+        background: var(--panel);
+    }
+
+    .empty-state .icon { font-size: 2.2rem; display: block; margin-bottom: 10px; opacity: 0.6; }
+
+    /* Paginación de la galería */
+    .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: nowrap;
+        gap: clamp(4px, 1.6vw, 8px);
+        width: 100%;
+        margin: 32px auto 0;
+    }
+
+    .pagination:empty { display: none; }
+
+    .page-btn {
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 8px;
+        color: var(--ink);
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+        border-color: var(--accent-soft);
+        color: var(--accent-strong);
+    }
+
+    .page-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #14131a;
+    }
+
+    .page-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+
+    /* En pantallas muy estrechas los botones se reducen y siguen en una fila */
+    @media (max-width: 380px) {
+        .page-btn { min-width: 30px; height: 34px; padding: 0 6px; }
+        .page-ellipsis { padding: 0; }
+    }
+
+    .page-ellipsis {
+        color: var(--ink-muted);
+        padding: 0 4px;
+        font-size: 0.85rem;
+    }
+
+    /* Modal de confirmación */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+        padding: 20px;
+    }
+
+    .modal-backdrop.visible { display: flex; }
+
+    .modal {
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 14px;
+        padding: 26px;
+        max-width: 340px;
+        width: 100%;
+        text-align: center;
+        box-shadow: 0 25px 50px rgba(0,0,0,0.65);
+    }
+
+    .modal h3 {
+        font-family: 'Fraunces', serif;
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+    }
+
+    .modal p {
+        color: var(--ink-muted);
+        font-size: 0.85rem;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .bulk-delete-input {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 18px;
+        padding: 10px 12px;
+        background: var(--field);
+        border: 1px solid var(--field-border);
+        border-radius: 8px;
+        color: var(--ink);
+        font-size: 0.9rem;
+        text-align: center;
+        letter-spacing: 0.05em;
+    }
+
+    .modal-actions button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .modal-actions button {
+        flex: 1;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .modal-actions button:hover { transform: translateY(-1px); }
+
+    .btn-cancel {
+        background: var(--field);
+        border: 1px solid var(--field-border) !important;
+        color: var(--ink);
+    }
+
+    .btn-confirm {
+        background: var(--danger);
+        color: #fff;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+        color: #14110a;
+    }
+
+    .modal-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: linear-gradient(155deg, rgba(203, 163, 90, 0.2), rgba(203, 163, 90, 0.05));
+        border: 1px solid var(--accent-soft);
+        color: var(--accent-strong);
+    }
+
+    .modal-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+    /* ============================================
+       PWA: banner de instalación / aviso de "ya instalada"
+       ============================================ */
+    .pwa-install-banner {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 12px 14px;
+        background: var(--panel, rgba(19, 20, 26, 0.95));
+        border: 1px solid var(--panel-border, rgba(255,255,255,0.08));
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: var(--ink, #f2f1ed);
+        transform: translateY(120%);
+        opacity: 0;
+        transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease;
+    }
+
+    .pwa-install-banner.visible {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .pwa-install-banner[hidden] { display: none; }
+
+    .pwa-install-icon {
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.06);
+    }
+
+    .pwa-install-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .pwa-install-text {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .pwa-install-text strong {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink, #f2f1ed);
+    }
+
+    .pwa-install-text span {
+        font-size: 12.5px;
+        color: var(--ink-muted, #9a9ba8);
+        line-height: 1.3;
+    }
+
+    .pwa-install-actions {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .pwa-install-btn {
+        background: linear-gradient(135deg, var(--accent-strong, #e6c07d), var(--accent, #cba35a));
+        color: #16140f;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .pwa-install-btn:active {
+        transform: scale(0.97);
+    }
+
+    .pwa-install-close {
+        background: transparent;
+        border: none;
+        color: var(--ink-muted, #9a9ba8);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 4px 6px;
+    }
+
+    /* Variante "ya instalada": informativa, sin botón de acción principal */
+    .pwa-install-banner.pwa-already-installed .pwa-install-btn {
+        display: none;
+    }
+
+    /* Hoja de instrucciones iOS */
+    .pwa-ios-sheet-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        background: rgba(0,0,0,0.6);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .pwa-ios-sheet-backdrop.visible {
+        opacity: 1;
+    }
+
+    .pwa-ios-sheet-backdrop[hidden] { display: none; }
+
+    .pwa-ios-sheet {
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+        background: var(--panel, #131419);
+        border: 1px solid var(--panel-border, rgba(255,255,255,0.08));
+        border-radius: 20px 20px 0 0;
+        padding: 26px 22px 30px;
+        color: var(--ink, #f2f1ed);
+        transform: translateY(30px);
+        transition: transform 0.3s ease;
+    }
+
+    .pwa-ios-sheet-backdrop.visible .pwa-ios-sheet {
+        transform: translateY(0);
+    }
+
+    .pwa-ios-sheet h3 {
+        font-size: 16px;
+        margin-bottom: 14px;
+        font-weight: 600;
+    }
+
+    .pwa-ios-sheet ol {
+        padding-left: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--ink-muted, #9a9ba8);
+        line-height: 1.4;
+    }
+
+    .pwa-ios-sheet ol strong {
+        color: var(--ink, #f2f1ed);
+    }
+
+    .pwa-ios-icon {
+        font-style: normal;
+    }
+
+    .pwa-ios-sheet-close {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        background: transparent;
+        border: none;
+        color: var(--ink-muted, #9a9ba8);
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    @media (min-width: 480px) {
+        .pwa-install-banner {
+            left: auto;
+            right: 20px;
+            bottom: 20px;
+            width: 380px;
+        }
+    }
+    /* Contador de usuarios conectados (simulado) */
+    .online-counter {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        width: min(100%, 420px);
+        margin: 24px auto 32px;
+        padding: 22px 24px 18px;
+        text-align: center;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 18px;
+    }
+    .online-counter strong {
+        color: var(--ink);
+        font-size: clamp(2.8rem, 11vw, 4.2rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+    }
+    .online-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+        color: var(--ink-muted);
+    }
+    .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #6ee7a0; box-shadow: 0 0 10px #6ee7a0; }
+    .user-search {
+        width: 100%;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        background: var(--field);
+        color: var(--ink);
+        border: 1px solid var(--panel-border);
+        border-radius: 10px;
+        font: inherit;
+    }
+    .user-code-box { margin: 12px 0; }
+    .user-code-box.hidden { display: none; }
+    .user-code-box strong { color: var(--ink); font-size: 1.3rem; user-select: all; }
+    .wa-btn {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #25d366;
+        color: #fff;
+        font-size: 1.4rem;
+        text-decoration: none;
+    }
+    .wa-btn + .user-menu { margin-left: 0; }
+    @media (max-width: 400px) { .wa-btn { width: 34px; height: 34px; font-size: 1.25rem; } }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css">
+<style>
+    .promo-dialog {
+        margin: auto;
+        width: min(90vw, 380px);
+        padding: 28px 22px 20px;
+        text-align: center;
+        background: #16161b;
+        color: #f4f1ea;
+        border: 1px solid rgba(203,163,90,0.45);
+        border-radius: 20px;
+        box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .promo-dialog::backdrop { background: rgba(0,0,0,0.65); }
+    .promo-dialog .fa-whatsapp { font-size: 3rem; color: #25d366; }
+    .promo-dialog h3 { margin: 12px 0 8px; font-size: 1.3rem; }
+    .promo-dialog p { margin: 0 0 18px; line-height: 1.5; opacity: 0.85; }
+    .promo-go {
+        display: block;
+        padding: 13px;
+        border-radius: 999px;
+        background: #25d366;
+        color: #06210f;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .promo-later {
+        margin-top: 10px;
+        padding: 8px;
+        background: none;
+        border: 0;
+        color: inherit;
+        opacity: 0.7;
+        font: inherit;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body class="view-login">
+
+<!-- ============================================
+     Banner de instalación PWA
+     Se muestra flotando sobre cualquier vista (login o galería).
+     Estados posibles:
+       1) "install"   -> invita a instalar la app (Android/Chrome o iOS)
+       2) "installed" -> avisa que la app ya está instalada en el celular
+     ============================================ -->
+<div id="pwaInstallBanner" class="pwa-install-banner" hidden>
+    <div class="pwa-install-icon">
+        <img src="favicon-192.png" alt="" width="36" height="36">
+    </div>
+    <div class="pwa-install-text">
+        <strong id="pwaInstallTitle">App installieren</strong>
+        <span id="pwaInstallSubtitle">Füge sie für schnelleren Zugriff zum Startbildschirm hinzu</span>
+    </div>
+    <div class="pwa-install-actions">
+        <button type="button" id="pwaInstallBtn" class="pwa-install-btn">Installieren</button>
+        <button type="button" id="pwaInstallClose" class="pwa-install-close" aria-label="Schließen">&times;</button>
+    </div>
+</div>
+
+<!-- Hoja de instrucciones para iOS (Safari no tiene prompt nativo) -->
+<div id="pwaIosSheetBackdrop" class="pwa-ios-sheet-backdrop" hidden>
+    <div class="pwa-ios-sheet">
+        <button type="button" id="pwaIosSheetClose" class="pwa-ios-sheet-close" aria-label="Schließen">&times;</button>
+        <h3 id="pwaSheetTitle">App installieren</h3>
+        <ol id="pwaSheetSteps"></ol>
+    </div>
+</div>
+
+<!-- ============================================
+     VISTA 1: AVISO DE EDAD (+18)
+     ============================================ -->
+<div id="loginPage">
+
+    <div class="scene">
+        <!-- Verificación de edad: reemplaza el registro/login público -->
+        <div class="login-form" id="ageGateCard" lang="de" role="alertdialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageText">
+            <span class="form-eyebrow">+18</span>
+            <h2 id="ageTitle">Bist du über 18 Jahre alt?</h2>
+            <p class="form-subtitle" id="ageText">Diese Website enthält Inhalte ausschließlich für Erwachsene. Bitte bestätige dein Alter, um fortzufahren.</p>
+            <div class="age-gate-actions">
+                <button class="login-btn" type="button" id="ageConfirmBtn">Ja, ich bin volljährig</button>
+                <button class="btn-decline" type="button" id="ageDeclineBtn">Nein, beenden</button>
+            </div>
+        </div>
+
+        <!-- Acceso de administrador: oculto tras el candado, solo para gestionar el sitio -->
+        <div class="login-form admin-login-form" id="loginCard" lang="es">
+            <span class="form-eyebrow">Acceso privado</span>
+            <h2>Panel de administrador</h2>
+            <p class="form-subtitle">Solo el administrador del sitio puede iniciar sesión aquí.</p>
+            <form id="loginForm" autocomplete="on">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input id="username" name="username" type="text" placeholder="Usuario" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input id="password" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+                </div>
+                <p class="form-error" id="loginError"></p>
+                <button class="login-btn" type="submit">Iniciar sesión</button>
+            </form>
+            <p class="form-footer"><a href="#" id="toAgeGate">← Volver</a></p>
+        </div>
+    </div>
+
+    <footer class="login-footer">
+        <button type="button" class="admin-lock-btn" id="adminLockBtn" aria-label="Acceso de administrador" title="Acceso de administrador">🔒</button>
+    </footer>
+
+</div>
+
+<!-- ============================================
+     VISTA 2: PANEL DE ADMINISTRACIÓN (galería)
+     ============================================ -->
+<div id="galleryPage">
+
+<nav class="site-nav">
+    <div class="site-nav-inner">
+        <img src="logo.png" alt="LampSex" class="site-nav-logo">
+        <ul class="nav-menu" id="navMenu">
+            <li><a href="#" class="nav-link active" data-section="inicio">Startseite</a></li>
+            <li><a href="#" class="nav-link" data-section="videos">Videos</a></li>
+            <li><a href="#" class="nav-link" data-section="anime">Anime-Fotos</a></li>
+            <li><a href="#" class="nav-link" data-section="premium">VIP Premium</a></li>
+            <li><a href="https://gruppenlink.de" target="_blank" rel="noopener noreferrer" class="nav-link">WhatsApp-Gruppen</a></li>
+            <li><a href="#" class="nav-link nav-link-18" data-section="adultos">+18</a></li>
+        </ul>
+
+        <a class="wa-btn" href="https://gruppenlink.de" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp-Gruppen" title="WhatsApp-Gruppen">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+        </a>
+
+        <div class="user-menu hidden" id="userMenu">
+            <button class="user-avatar" id="userAvatarBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Benutzermenü öffnen">
+                <span id="userInitials">--</span>
+            </button>
+            <div class="user-dropdown" id="userDropdown" role="menu">
+                <div class="user-dropdown-info">
+                    <div class="user-dropdown-avatar" id="userDropdownAvatar">--</div>
+                    <div>
+                        <div class="user-dropdown-name" id="userDropdownName">Benutzer</div>
+                        <div class="user-dropdown-role" id="userDropdownRole">Konto</div>
+                    </div>
+                </div>
+                <button class="user-dropdown-btn" id="userLogoutBtn" role="menuitem" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Abmelden
+                </button>
+            </div>
+        </div>
+
+        <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="navMenu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<div class="wrap">
+    <header>
+        <div>
+            <span class="brand-eyebrow" id="pageEyebrow">
+                <span class="admin-star" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.87L12 17.27l-6.18 3.23L7 13.63l-5-4.87 6.91-1L12 1.5z"/></svg>
+                </span>
+                <span id="pageEyebrowText">Verwaltungsbereich</span>
+            </span>
+            <h1 id="pageTitle">Meine Galerie</h1>
+            <p id="pageSubtitle">Lade Fotos für deine Website hoch und organisiere sie, cristhianzh1994</p>
+            <span class="admin-badge" id="adminBadge" title="Konto mit Administratorrechten">
+                <span class="admin-star" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 1.5l3.09 6.26 6.91 1-5 4.87 1.18 6.87L12 17.27l-6.18 3.23L7 13.63l-5-4.87 6.91-1L12 1.5z"/></svg>
+                </span>
+                Administrator
+            </span>
+        </div>
+    </header>
+
+    <div class="online-counter">
+        <strong id="onlineCount">17.468</strong>
+        <span class="online-label"><span class="online-dot" aria-hidden="true"></span>Nutzer online</span>
+    </div>
+
+    <div class="admin-panel-wrapper hidden" id="adminPanelWrapper">
+        <div class="admin-tabs" id="adminTabs" role="tablist" aria-label="Panel de administración">
+            <button type="button" class="admin-tab-btn active" data-admin-tab="upload" role="tab" aria-selected="true">📤 Importieren</button>
+            <button type="button" class="admin-tab-btn" data-admin-tab="users" role="tab" aria-selected="false">🔓 Berechtigungen</button>
+            <button type="button" class="admin-tab-btn" data-admin-tab="chats" role="tab" aria-selected="false">
+                💬 Nachrichten
+                <span class="admin-tab-badge hidden" id="adminChatsBadge">0</span>
+            </button>
+        </div>
+
+    <div class="upload-panel" id="uploadPanel">
+        <div class="upload-panel-head">
+            <h3 id="uploadPanelTitle">Fotos importieren</h3>
+            <p id="uploadPanelSubtitle">Wähle den Bereich aus, in dem die Fotos veröffentlicht werden, und ziehe deine Bilder hierher oder wähle sie aus.</p>
+        </div>
+
+        <div class="upload-category-tabs" id="uploadCategoryTabs" role="tablist" aria-label="Categoría de las fotos a subir">
+            <button type="button" class="upload-cat-btn active" data-category="inicio" role="tab" aria-selected="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5a1 1 0 0 0 1 1H9a1 1 0 0 0 1-1V15a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4.5a1 1 0 0 0 1 1h2.5a1 1 0 0 0 1-1V10"/></svg>
+                Startseite
+            </button>
+            <button type="button" class="upload-cat-btn" data-category="videos" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="13" height="13" rx="2.5"/><path d="M16 10.5l4.5-3v9l-4.5-3z"/></svg>
+                Videos
+            </button>
+            <button type="button" class="upload-cat-btn" data-category="anime" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 15h6l-1 6 9-13h-6l1-5z"/></svg>
+                Anime
+            </button>
+            <button type="button" class="upload-cat-btn" data-category="premium" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 3.5 3L12 4l5.5 7L21 8l-2 11H5L3 8z"/></svg>
+                Premium
+            </button>
+            <button type="button" class="upload-cat-btn upload-cat-adult" data-category="adultos" role="tab" aria-selected="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></svg>
+                +18
+            </button>
+        </div>
+
+        <div class="upload-media-type-tabs hidden" id="uploadMediaTypeTabs" role="tablist" aria-label="Tipo de contenido">
+            <button type="button" class="upload-media-type-btn active" data-media-type="image" role="tab" aria-selected="true">📷 Fotos</button>
+            <button type="button" class="upload-media-type-btn" data-media-type="video" role="tab" aria-selected="false">🎬 Videos</button>
+        </div>
+
+        <div class="upload-mode-tabs" id="uploadModeTabs" role="tablist" aria-label="Forma de importar">
+            <button type="button" class="upload-mode-btn active" data-mode="file" role="tab" aria-selected="true">📁 Datei hochladen</button>
+            <button type="button" class="upload-mode-btn" data-mode="url" role="tab" aria-selected="false">🔗 URL einfügen</button>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+            <div class="icon" id="uploadZoneIcon">📷</div>
+            <h3 id="uploadZoneTitle">Ziehe deine Bilder hierher</h3>
+            <p id="uploadZoneSubtitle">oder klicke, um sie auszuwählen — sie werden in höchster Qualität gespeichert</p>
+            <div class="formats" id="uploadZoneFormats">
+                <span>JPG</span>
+                <span>PNG</span>
+                <span>WEBP</span>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" multiple>
+        </div>
+
+        <div class="upload-url-zone hidden" id="uploadUrlZone">
+            <label for="urlInput" id="uploadUrlLabel">Füge eine oder mehrere Bild-URLs ein (eine pro Zeile)</label>
+            <textarea id="urlInput" rows="5" placeholder="https://ejemplo.com/foto1.jpg&#10;https://ejemplo.com/foto2.jpg"></textarea>
+            <button type="button" class="btn-primary" id="urlImportBtn">Von URL importieren</button>
+            <p class="upload-url-hint">Es wird keine große Datei in der Datenbank gespeichert: nur der Link. Das Bild wird direkt von dort geladen, wo du es hostest — stelle also sicher, dass der Link öffentlich und dauerhaft erreichbar ist.</p>
+        </div>
+
+        <p class="upload-target-hint">Wird hochgeladen nach: <strong id="uploadTargetLabel">Startseite</strong></p>
+
+        <div class="danger-zone">
+            <button type="button" class="danger-zone-btn" id="bulkDeleteOpenBtn">🗑️ Gesamte Galerie leeren (alle Bereiche)</button>
+        </div>
+    </div>
+
+    <div class="users-panel admin-tab-hidden" id="usersPanel">
+        <div class="users-panel-head">
+            <h3>Download-Berechtigungen</h3>
+            <p>Benutzer können nichts herunterladen, bis du ihre Berechtigung hier aktivierst — auch nicht nach der Registrierung und dem Kontakt über Telegram.</p>
+        </div>
+        <input type="search" id="userSearch" class="user-search" placeholder="Code suchen, z. B. ID-3FA9C2B1" aria-label="Benutzercode suchen" autocomplete="off">
+        <div class="users-list" id="usersList">
+            <p class="users-empty" id="usersEmpty">Benutzer werden geladen…</p>
+        </div>
+    </div>
+
+    <div class="users-panel admin-tab-hidden" id="chatsPanel">
+        <div class="users-panel-head">
+            <h3>Nachrichten von Benutzern</h3>
+            <p>Private Unterhaltungen mit jedem Benutzer. Du kannst Downloads direkt aus dem Chat heraus genehmigen.</p>
+        </div>
+        <div class="users-list" id="chatsList">
+            <p class="users-empty" id="chatsEmpty">Unterhaltungen werden geladen…</p>
+        </div>
+    </div>
+    </div>
+
+    <p class="status-msg" id="statusMsg"></p>
+
+    <div class="gallery-header">
+        <h2 id="photosHeading">Deine Fotos</h2>
+        <span id="photoCount">0 Fotos</span>
+    </div>
+
+    <div id="galleryGrid" class="gallery-grid"></div>
+    <div class="empty-state" id="emptyState">
+        <span class="icon">🖼️</span>
+        Du hast noch kein Foto hochgeladen.<br>Nutze den Bereich oben, um deine ersten Bilder zu importieren.
+    </div>
+    <nav class="pagination" id="pagination" aria-label="Paginación de la galería"></nav>
+</div>
+
+<footer class="site-footer">
+    <div class="site-footer-inner">
+        <div class="footer-brand">
+            <img src="logo.png" alt="LampSex" class="footer-brand-logo">
+            <p class="footer-brand-tag">Deine persönliche Galerie, organisiert und immer griffbereit. Folge uns in den sozialen Netzwerken für Neuigkeiten und exklusive Inhalte.</p>
+        </div>
+
+        <div class="footer-social">
+            <a class="social-whatsapp" href="https://wa.me/51925686640" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+                <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.012 2C6.494 2 2 6.477 2 11.978c0 1.98.582 3.877 1.68 5.522L2 22l4.618-1.652a10.02 10.02 0 0 0 5.394 1.554h.004c5.518 0 10.012-4.477 10.012-9.978C22.028 6.477 17.53 2 12.012 2zm0 18.148h-.003a8.147 8.147 0 0 1-4.15-1.14l-.298-.177-3.075 1.1 1.06-3.017-.194-.31a8.126 8.126 0 0 1-1.256-4.328c0-4.484 3.652-8.132 8.152-8.132 2.178 0 4.223.85 5.762 2.393a8.086 8.086 0 0 1 2.386 5.755c0 4.484-3.652 8.132-8.156 8.132z"/></svg>
+            </a>
+            <a class="social-telegram" href="https://t.me/Loresmitt" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+                <svg viewBox="0 0 24 24"><path d="M9.78 15.24 9.5 19.6c.42 0 .6-.18.83-.4l1.98-1.9 4.1 3.02c.75.42 1.29.2 1.49-.7l2.7-12.71h.01c.23-1.08-.39-1.5-1.13-1.23L2.4 10.7c-1.06.4-1.05 1-.18 1.27l4.5 1.4L17.02 6.4c.5-.3.95-.14.58.18z"/></svg>
+            </a>
+            <a class="social-twitter" href="https://x.com/Loresmitt" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">
+                <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a class="social-facebook" href="https://www.facebook.com/share/1D3Yf6xRYS/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                <svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.5l.5-3H13.5V8.5c0-.87.24-1.46 1.49-1.46H16.6V4.35C16.35 4.32 15.5 4.25 14.5 4.25c-2.1 0-3.5 1.28-3.5 3.63V10.5H8.5v3H11V21z"/></svg>
+            </a>
+            <a class="social-snapchat" href="https://www.snapchat.com/add/lorenasmitt26?share_id=H7eCSUeQ4JI&locale=es-US" target="_blank" rel="noopener noreferrer" aria-label="Snapchat">
+                <svg viewBox="0 0 24 24"><path d="M12.006 2c3.05 0 5.44 2.5 5.44 5.6 0 .9-.03 1.79.06 2.5.03.2.16.28.32.28.35 0 .96-.32 1.28-.32.4 0 .78.24.78.65 0 .5-.55.78-1.13 1.02-.26.11-.6.24-.68.4-.08.17-.02.42.1.68.34.75 1.14 2.09 2.7 2.63.19.06.33.24.31.44-.05.44-1.02.78-2.5.98-.08.24-.15.5-.22.72-.06.2-.24.32-.46.3-.3-.02-.63-.05-1-.05-.6 0-1 .16-1.6.5-.7.4-1.5.85-2.7.85-.08 0-.16 0-.24-.01h-.4c-1.2 0-2-.45-2.7-.85-.6-.34-1-.5-1.6-.5-.38 0-.7.03-1 .05-.22.02-.4-.1-.46-.3-.07-.22-.14-.48-.22-.72-1.48-.2-2.45-.54-2.5-.98-.02-.2.12-.38.31-.44 1.56-.54 2.36-1.88 2.7-2.63.12-.26.18-.51.1-.68-.08-.16-.42-.29-.68-.4-.58-.24-1.13-.52-1.13-1.02 0-.41.38-.65.78-.65.32 0 .93.32 1.28.32.16 0 .29-.08.32-.28.09-.71.06-1.6.06-2.5C6.566 4.5 8.956 2 12.006 2z"/></svg>
+            </a>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-links">
+                <a href="#">Nutzungsbedingungen</a>
+                <a href="#">Datenschutz</a>
+                <a href="#">Kontakt</a>
+            </div>
+            <p class="footer-copy">© <span id="footerYear"></span> LamSex. Alle Rechte vorbehalten.</p>
+        </div>
+    </div>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+        <h3>Dieses Foto löschen?</h3>
+        <p>Diese Aktion kann nicht rückgängig gemacht werden. Das Foto wird dauerhaft aus deiner Galerie gelöscht.</p>
+        <div class="modal-actions">
+            <button class="btn-cancel" id="cancelDelete">Abbrechen</button>
+            <button class="btn-confirm" id="confirmDelete">Löschen</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="bulkDeleteModalBackdrop">
+    <div class="modal">
+        <h3>ALLE Fotos und Videos löschen?</h3>
+        <p>Dies löscht dauerhaft alles in <strong>allen</strong> Bereichen (Startseite, Videos, Anime, Premium, +18). Kann nicht rückgängig gemacht werden.</p>
+        <p>Gib <strong>LÖSCHEN</strong> ein, um zu bestätigen:</p>
+        <input type="text" id="bulkDeleteConfirmInput" class="bulk-delete-input" autocomplete="off" placeholder="LÖSCHEN">
+        <div class="modal-actions">
+            <button class="btn-cancel" id="bulkDeleteCancel">Abbrechen</button>
+            <button class="btn-confirm" id="bulkDeleteConfirm" disabled>Alles löschen</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="downloadGateBackdrop">
+    <div class="modal">
+        <div class="modal-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4.5" y="10.5" width="15" height="10" rx="2"/>
+                <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>
+            </svg>
+        </div>
+        <h3 id="downloadGateTitle">Registriere dich, um herunterzuladen</h3>
+        <p id="downloadGateText">Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren.</p>
+        <p class="user-code-box hidden" id="downloadGateCodeBox">Dein Code: <strong id="downloadGateCode"></strong></p>
+        <div class="modal-actions">
+            <button class="btn-cancel" id="downloadGateClose">Jetzt nicht</button>
+            <button class="btn-primary" id="downloadGateRegister">Kostenloses Konto erstellen</button>
+        </div>
+    </div>
+</div>
+
+<!-- Botón flotante: chat privado con el administrador (usuarios normales) -->
+<button type="button" class="chat-fab hidden" id="chatFab" aria-label="Chat mit dem Administrator">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+    </svg>
+    <span class="chat-fab-badge hidden" id="chatFabBadge"></span>
+</button>
+
+<!-- Modal de chat privado (usuario <-> administrador) -->
+<div class="chat-backdrop" id="chatBackdrop">
+    <div class="chat-modal">
+        <div class="chat-modal-head">
+            <div class="chat-modal-head-info">
+                <h3 id="chatModalTitle">Chat mit dem Administrator</h3>
+                <p id="chatModalSubtitle">Schreib uns, wenn du Fragen zu deiner Registrierung oder deinem Download hast.</p>
+            </div>
+            <button type="button" class="user-toggle-btn grant hidden" id="chatGrantBtn">Download gewähren</button>
+            <button type="button" class="chat-close-btn" id="chatCloseBtn" aria-label="Chat schließen">✕</button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <p class="chat-empty">Schreib deine erste Nachricht…</p>
+        </div>
+        <div class="chat-attach-preview hidden" id="chatAttachPreview">
+            <img id="chatAttachPreviewImg" alt="Zu sendendes Bild">
+            <button type="button" class="chat-attach-preview-remove" id="chatAttachPreviewRemove" aria-label="Bild entfernen">✕</button>
+        </div>
+        <form class="chat-input-row" id="chatForm">
+            <button type="button" class="chat-attach-btn" id="chatAttachBtn" title="Bild anhängen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21.44 11.05l-9.19 9.19a5 5 0 0 1-7.07-7.07l9.19-9.19a3.5 3.5 0 0 1 4.95 4.95l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                </svg>
+            </button>
+            <input type="file" id="chatImageInput" accept="image/*" style="display:none">
+            <input type="text" id="chatTextInput" placeholder="Schreib eine Nachricht..." autocomplete="off" maxlength="500">
+            <button type="submit" class="chat-send-btn">Senden</button>
+        </form>
+    </div>
+</div>
+</div>
+
+<script type="module">
+    /* ============================================
+       FIREBASE: inicialización (Auth + Firestore)
+       ============================================ */
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
+    import {
+        getAuth,
+        signInWithEmailAndPassword,
+        signInAnonymously,
+        onAuthStateChanged,
+        signOut
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import {
+        getFirestore,
+        collection,
+        addDoc,
+        deleteDoc,
+        doc,
+        setDoc,
+        getDoc,
+        onSnapshot,
+        query,
+        where,
+        orderBy,
+        limit,
+        startAfter,
+        getDocs,
+        getCountFromServer,
+        writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBP1Qh8af-_lqWWTRXp7uUSszXeM192bfU",
+        authDomain: "hotgallery-e0e98.firebaseapp.com",
+        projectId: "hotgallery-e0e98",
+        storageBucket: "hotgallery-e0e98.firebasestorage.app",
+        messagingSenderId: "977763925397",
+        appId: "1:977763925397:web:a316c2a26849e5dd6fca9c",
+        measurementId: "G-KHXZW523SR"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    try { getAnalytics(firebaseApp); } catch { /* Analytics puede fallar si el navegador bloquea trackers */ }
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp);
+
+    // El formulario de login solo pide username + contraseña, pero Firebase
+    // Auth (con el proveedor de email/contraseña) necesita un email. Se
+    // arma uno interno y determinístico a partir del username; el usuario
+    // nunca lo ve ni lo escribe.
+    const AUTH_EMAIL_DOMAIN = 'hotgallery-e0e98.app';
+    function usernameToEmail(username) {
+        const clean = username.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+        return clean + '@' + AUTH_EMAIL_DOMAIN;
+    }
+
+    // Único usuario con permisos de administrador (subir/borrar fotos).
+    // Cualquier otra cuenta que se registre es solo visitante de la galería.
+    const ADMIN_USERNAME = 'cristhianzh1994';
+    const ADMIN_EMAIL = usernameToEmail(ADMIN_USERNAME);
+    let isAdmin = false;
+
+    const body = document.body;
+
+    /* ============================================
+       PROTECCIÓN BÁSICA CONTRA DESCARGA FÁCIL
+       (disuasoria, no es seguridad real: cualquiera
+       con conocimientos técnicos puede evitarla)
+       ============================================ */
+    // Bloquea el menú contextual (clic derecho) en toda la página
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // Bloquea arrastrar imágenes fuera de la página
+    document.addEventListener('dragstart', (e) => {
+        if (e.target.tagName === 'IMG') e.preventDefault();
+    });
+
+    // Bloquea atajos de teclado comunes para guardar, ver código o abrir devtools
+    document.addEventListener('keydown', (e) => {
+        const key = e.key.toUpperCase();
+
+        // F12 → herramientas de desarrollador
+        if (key === 'F12') { e.preventDefault(); return; }
+
+        // Ctrl/Cmd + Shift + I / J / C → devtools / consola / inspector
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && ['I', 'J', 'C'].includes(key)) {
+            e.preventDefault();
+            return;
+        }
+
+        // Ctrl/Cmd + U → ver código fuente
+        if ((e.ctrlKey || e.metaKey) && key === 'U') { e.preventDefault(); return; }
+
+        // Ctrl/Cmd + S → guardar página
+        if ((e.ctrlKey || e.metaKey) && key === 'S') { e.preventDefault(); return; }
+    });
+
+
+    /* ============================================
+       Navegación entre vistas (antes eran 2 páginas,
+       ahora son 2 secciones dentro del mismo archivo)
+       ============================================ */
+    function goToGallery() {
+        body.classList.remove('view-login');
+        body.classList.add('view-gallery');
+        applyRoleUI();
+        currentPage = 1;
+        loadPage(currentSection, 1);
+    }
+
+    function goToLogin() {
+        body.classList.remove('view-gallery');
+        body.classList.add('view-login');
+        closeUserDropdown();
+    }
+
+    /* ============================================
+       Menú de usuario: avatar con iniciales + logout
+       ============================================ */
+    const userMenu = document.getElementById('userMenu');
+    const userAvatarBtn = document.getElementById('userAvatarBtn');
+    const userDropdown = document.getElementById('userDropdown');
+    const userInitialsEl = document.getElementById('userInitials');
+    const userDropdownAvatar = document.getElementById('userDropdownAvatar');
+    const userDropdownName = document.getElementById('userDropdownName');
+    const userDropdownRole = document.getElementById('userDropdownRole');
+    const userLogoutBtn = document.getElementById('userLogoutBtn');
+
+    function getDisplayUsername(user) {
+        if (!user || !user.email) return '';
+        const local = user.email.split('@')[0];
+        return local || '';
+    }
+
+    // Los visitantes que solo confirmaron su edad (sin registrarse) entran
+    // con una sesión anónima de Firebase: no tienen email/username, así
+    // que para el chat se les muestra un nombre corto derivado de su UID
+    // en vez de un espacio vacío o el UID completo.
+    // Código único y fijo de cada visitante, derivado de su UID de Firebase.
+    function getUserCode(uid) {
+        return 'ID-' + uid.slice(0, 8).toUpperCase();
+    }
+
+    function getChatMeta(user) {
+        if (!user) return { username: '', email: '' };
+        if (user.isAnonymous) {
+            return { username: 'Gast ' + getUserCode(user.uid), email: '' };
+        }
+        return { username: getDisplayUsername(user), email: user.email || '' };
+    }
+
+    function getInitials(username) {
+        if (!username) return '?';
+        const parts = username.split(/[._-]+/).filter(Boolean);
+        if (parts.length >= 2) {
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return username.slice(0, 2).toUpperCase();
+    }
+
+    function updateUserMenu(user) {
+        if (!userMenu) return;
+        if (!user) {
+            userMenu.classList.add('hidden');
+            return;
+        }
+        userMenu.classList.remove('hidden');
+        // El visitante sin cuenta se muestra como "Anonym"
+        const username = user.isAnonymous ? getUserCode(user.uid) : getDisplayUsername(user);
+        const initials = user.isAnonymous ? user.uid.slice(0, 2).toUpperCase() : getInitials(username);
+        if (userInitialsEl) userInitialsEl.textContent = initials;
+        if (userDropdownAvatar) userDropdownAvatar.textContent = initials;
+        if (userDropdownName) userDropdownName.textContent = username || 'Usuario';
+        if (userDropdownRole) userDropdownRole.textContent = isAdmin ? 'Administrador' : (user.isAnonymous ? 'Gast' : 'Visitante');
+    }
+
+    function openUserDropdown() {
+        if (!userDropdown) return;
+        userDropdown.classList.add('open');
+        userAvatarBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeUserDropdown() {
+        if (!userDropdown) return;
+        userDropdown.classList.remove('open');
+        if (userAvatarBtn) userAvatarBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleUserDropdown() {
+        if (!userDropdown) return;
+        userDropdown.classList.contains('open') ? closeUserDropdown() : openUserDropdown();
+    }
+
+    if (userAvatarBtn) {
+        userAvatarBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleUserDropdown();
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (!userMenu) return;
+        if (!userMenu.contains(e.target)) closeUserDropdown();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeUserDropdown();
+    });
+
+    if (userLogoutBtn) {
+        userLogoutBtn.addEventListener('click', async () => {
+            userLogoutBtn.disabled = true;
+            try {
+                await signOut(auth);
+                closeUserDropdown();
+                goToLogin();
+            } catch (err) {
+                showStatus('Die Abmeldung ist fehlgeschlagen: ' + err.message, 'error');
+            } finally {
+                userLogoutBtn.disabled = false;
+            }
+        });
+    }
+
+    const footerYearEl = document.getElementById('footerYear');
+    if (footerYearEl) footerYearEl.textContent = new Date().getFullYear();
+
+    // Ajusta el panel según el rol: solo ADMIN_USERNAME ve controles de
+    // subida/borrado; cualquier otra cuenta registrada solo ve la galería.
+    function applyRoleUI() {
+        const adminPanelWrapperEl = document.getElementById('adminPanelWrapper');
+        const adminBadgeEl = document.getElementById('adminBadge');
+        const eyebrowText = document.getElementById('pageEyebrowText');
+        const titleEl = document.getElementById('pageTitle');
+        const subtitleEl = document.getElementById('pageSubtitle');
+        const headingEl = document.getElementById('photosHeading');
+
+        if (adminPanelWrapperEl) adminPanelWrapperEl.classList.toggle('hidden', !isAdmin);
+        if (adminBadgeEl) adminBadgeEl.classList.toggle('hidden', !isAdmin);
+        if (chatFab) chatFab.classList.toggle('hidden', !auth.currentUser || isAdmin);
+
+        const meta = SECTION_META[currentSection] || SECTION_META.inicio;
+
+        if (isAdmin) {
+            if (eyebrowText) eyebrowText.textContent = 'Verwaltungsbereich';
+            if (titleEl) titleEl.textContent = currentSection === 'inicio' ? 'Meine Galerie' : meta.title;
+            if (subtitleEl) subtitleEl.textContent = 'Lade Fotos für deine Website hoch und organisiere sie, ' + ADMIN_USERNAME;
+        } else {
+            if (eyebrowText) eyebrowText.textContent = 'Galerie';
+            if (titleEl) titleEl.textContent = meta.title === 'Meine Galerie' ? 'Galerie' : meta.title;
+            if (subtitleEl) subtitleEl.textContent = 'Entdecken und laden Sie die verfügbaren Inhalte herunter, indem Sie sich einfach kostenlos registrieren.';
+        }
+        if (headingEl) headingEl.textContent = meta.heading;
+
+        // Vuelve a pintar las fotos para mostrar/ocultar el botón de eliminar
+        if (typeof render === 'function' && typeof photos !== 'undefined') render();
+    }
+
+    /* ============================================
+       PERMISOS DE DESCARGA POR USUARIO
+       Cada cuenta tiene un documento en Firestore
+       (colección 'users') con downloadAllowed:
+       false por defecto. Solo el administrador puede
+       activarlo desde el panel de abajo; hasta que lo
+       haga, el usuario no puede descargar nada aunque
+       ya se haya registrado en MyLead / Telegram.
+       ============================================ */
+    let currentUserCanDownload = false;
+    let currentUserDocUnsub = null;
+    let usersListUnsub = null;
+
+    // Crea el perfil en Firestore si todavía no existe (cuentas creadas
+    // antes de agregar esta función, o si el setDoc del registro falló).
+    async function ensureUserDoc(user) {
+        if (!user) return;
+        try {
+            const ref = doc(db, 'users', user.uid);
+            const snap = await getDoc(ref);
+            if (!snap.exists()) {
+                await setDoc(ref, {
+                    username: user.isAnonymous ? getChatMeta(user).username : getDisplayUsername(user),
+                    email: user.email,
+                    isAnonymous: !!user.isAnonymous,
+                    code: getUserCode(user.uid),
+                    downloadAllowed: false,
+                    createdAt: new Date().toISOString()
+                });
+            }
+        } catch (err) {
+            // No bloquea el acceso a la galería si esto falla.
+        }
+    }
+
+    // Escucha en tiempo real si el administrador concede o revoca el
+    // permiso de este usuario, sin necesidad de recargar la página.
+    function subscribeToUserDoc(uid) {
+        if (currentUserDocUnsub) { currentUserDocUnsub(); currentUserDocUnsub = null; }
+        currentUserDocUnsub = onSnapshot(doc(db, 'users', uid), (snap) => {
+            const wasAllowed = currentUserCanDownload;
+            currentUserCanDownload = !!(snap.exists() && snap.data().downloadAllowed);
+
+            // Si el usuario tenía el modal de descarga abierto esperando
+            // aprobación y justo se la acaban de conceder, se desbloquea
+            // y descarga automáticamente sin que tenga que volver a hacer nada.
+            if (!wasAllowed && currentUserCanDownload &&
+                downloadGateBackdrop && downloadGateBackdrop.classList.contains('visible') &&
+                downloadGatePendingId) {
+                closeDownloadGate();
+                triggerPhotoDownload(downloadGatePendingId);
+                showStatus('Dein Download wurde genehmigt! Wird heruntergeladen…', 'success');
+            }
+        }, () => { /* Silencioso: si falla, simplemente no se autodescarga */ });
+    }
+
+    // Escucha en tiempo real el propio hilo de chat del usuario para
+    // encender el punto rojo en la burbuja flotante cuando el
+    // administrador le manda un mensaje nuevo que todavía no ha leído.
+    let chatFabUnreadUnsub = null;
+    function subscribeToChatFabUnread(uid) {
+        if (chatFabUnreadUnsub) { chatFabUnreadUnsub(); chatFabUnreadUnsub = null; }
+        chatFabUnreadUnsub = onSnapshot(doc(db, 'chats', uid), (snap) => {
+            const hasUnread = !!(snap.exists() && snap.data().unreadByUser);
+            if (chatFabBadge) chatFabBadge.classList.toggle('hidden', !hasUnread);
+            if (chatFab) chatFab.classList.toggle('has-unread', hasUnread);
+        }, () => { /* Silencioso: si falla, simplemente no se muestra el aviso */ });
+    }
+
+    // Panel de administrador: lista de todos los usuarios registrados
+    // con un botón para conceder/revocar su permiso de descarga.
+    function subscribeToUsersList() {
+        if (usersListUnsub) { usersListUnsub(); usersListUnsub = null; }
+        usersListUnsub = onSnapshot(collection(db, 'users'), (snap) => {
+            renderUsersList(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+        }, (err) => {
+            const usersListEl = document.getElementById('usersList');
+            if (usersListEl) usersListEl.innerHTML = '<p class="users-empty">Die Benutzerliste konnte nicht geladen werden: ' + escapeHtml(err.message) + '</p>';
+        });
+    }
+
+    function renderUsersList(users) {
+        const usersListEl = document.getElementById('usersList');
+        if (!usersListEl) return;
+
+        const visibleUsers = users.filter(u => u.email !== ADMIN_EMAIL);
+
+        if (visibleUsers.length === 0) {
+            usersListEl.innerHTML = '<p class="users-empty">Es sind noch keine Benutzer registriert.</p>';
+            return;
+        }
+
+        visibleUsers.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+
+        usersListEl.innerHTML = visibleUsers.map(u => {
+            const allowed = !!u.downloadAllowed;
+            const registered = !!u.registrationCompletedAt;
+            const statusLabel = allowed ? 'Download aktiviert' : (registered ? 'Warten auf Genehmigung' : (u.isAnonymous ? 'Gast (ohne Konto)' : 'Nicht bei MyLead registriert'));
+            const statusClass = allowed ? 'granted' : (registered ? 'pending' : 'none');
+            return `
+                <div class="user-row">
+                    <div class="user-row-info">
+                        <span class="user-row-name">${escapeHtml(u.isAnonymous ? 'Gast ' + getUserCode(u.id) : (u.username || u.email || u.id) + ' · ' + getUserCode(u.id))}</span>
+                        <span class="user-row-status ${statusClass}">${statusLabel}</span>
+                    </div>
+                    <button type="button" class="user-toggle-btn ${allowed ? 'revoke' : 'grant'}" data-uid="${u.id}" data-allowed="${allowed}">
+                        ${allowed ? 'Entziehen' : 'Gewähren'}
+                    </button>
+                </div>
+            `;
+        }).join('');
+        filterUsersList();
+    }
+
+    function filterUsersList() {
+        const input = document.getElementById('userSearch');
+        const term = input ? input.value.trim().toLowerCase() : '';
+        document.querySelectorAll('#usersList .user-row').forEach(row => {
+            const name = row.querySelector('.user-row-name').textContent.toLowerCase();
+            row.style.display = name.includes(term) ? '' : 'none';
+        });
+    }
+    document.getElementById('userSearch').addEventListener('input', filterUsersList);
+
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.user-toggle-btn');
+        if (!btn || !isAdmin || !btn.dataset.uid) return;
+        const uid = btn.dataset.uid;
+        const currentlyAllowed = btn.dataset.allowed === 'true';
+        btn.disabled = true;
+        try {
+            await setDoc(doc(db, 'users', uid), { downloadAllowed: !currentlyAllowed }, { merge: true });
+            showStatus(!currentlyAllowed ? 'Download für diesen Benutzer gewährt.' : 'Download für diesen Benutzer entzogen.', 'success');
+        } catch (err) {
+            showStatus('Die Berechtigung konnte nicht aktualisiert werden: ' + err.message, 'error');
+            btn.disabled = false;
+        }
+    });
+
+    /* ============================================
+       CHAT PRIVADO (usuario <-> administrador)
+       Un hilo por usuario: colección 'chats/{uid}'
+       con subcolección 'messages'. El admin ve todos
+       los hilos en su panel; el usuario solo ve el suyo.
+       ============================================ */
+    const chatFab = document.getElementById('chatFab');
+    const chatFabBadge = document.getElementById('chatFabBadge');
+    const chatBackdrop = document.getElementById('chatBackdrop');
+    const chatModalTitle = document.getElementById('chatModalTitle');
+    const chatModalSubtitle = document.getElementById('chatModalSubtitle');
+    const chatGrantBtn = document.getElementById('chatGrantBtn');
+    const chatCloseBtn = document.getElementById('chatCloseBtn');
+    const chatMessagesEl = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const chatTextInput = document.getElementById('chatTextInput');
+    const chatImageInput = document.getElementById('chatImageInput');
+    const chatAttachBtn = document.getElementById('chatAttachBtn');
+    const chatAttachPreview = document.getElementById('chatAttachPreview');
+    const chatAttachPreviewImg = document.getElementById('chatAttachPreviewImg');
+    const chatAttachPreviewRemove = document.getElementById('chatAttachPreviewRemove');
+    const CHAT_MAX_IMAGE_DATAURL_LENGTH = 900000; // margen de seguridad (~límite de 1MB por documento en Firestore)
+
+    // El botón de adjuntar dispara el selector de archivo por JavaScript
+    // (en vez de depender de un <label for>), que es el método que ya
+    // funciona de forma confiable en el resto del sitio: en varios
+    // navegadores móviles (Safari/iOS, algunos WebView de Android) el
+    // click de un <label> sobre un input[type=file] oculto con "hidden"
+    // no siempre abre el selector de fotos.
+    if (chatAttachBtn && chatImageInput) {
+        chatAttachBtn.addEventListener('click', () => chatImageInput.click());
+    }
+
+    // Vista previa de la imagen elegida, para que el usuario vea que sí
+    // se seleccionó correctamente antes de enviarla (y pueda quitarla).
+    if (chatImageInput) {
+        chatImageInput.addEventListener('change', () => {
+            const file = chatImageInput.files[0];
+            if (!file) {
+                if (chatAttachPreview) chatAttachPreview.classList.add('hidden');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                if (chatAttachPreviewImg) chatAttachPreviewImg.src = reader.result;
+                if (chatAttachPreview) chatAttachPreview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    if (chatAttachPreviewRemove) {
+        chatAttachPreviewRemove.addEventListener('click', () => {
+            if (chatImageInput) chatImageInput.value = '';
+            if (chatAttachPreview) chatAttachPreview.classList.add('hidden');
+        });
+    }
+
+    let chatCurrentUid = null;
+    let chatIsAdminView = false;
+    let chatMessagesUnsub = null;
+    let chatsListUnsub = null;
+    let chatTargetUserUnsub = null;
+    let chatTargetUserAllowed = false;
+
+    function chatDocRef(uid) { return doc(db, 'chats', uid); }
+    function chatMessagesRef(uid) { return collection(db, 'chats', uid, 'messages'); }
+
+    // Crea el hilo de chat la primera vez que se abre (usuario o admin).
+    async function ensureChatDoc(uid, meta) {
+        meta = meta || {};
+        try {
+            const ref = chatDocRef(uid);
+            const snap = await getDoc(ref);
+            if (!snap.exists()) {
+                await setDoc(ref, {
+                    username: meta.username || '',
+                    email: meta.email || '',
+                    createdAt: new Date().toISOString(),
+                    lastMessageAt: new Date().toISOString(),
+                    lastMessagePreview: '',
+                    unreadByAdmin: false,
+                    unreadByUser: false
+                });
+            } else if (meta.username || meta.email) {
+                const data = snap.data();
+                await setDoc(ref, {
+                    username: meta.username || data.username || '',
+                    email: meta.email || data.email || ''
+                }, { merge: true });
+            }
+        } catch (err) {
+            // Antes se tragaba el error en silencio; ahora se avisa,
+            // porque si esto falla (típicamente permisos de Firestore)
+            // el chat queda "roto" sin ninguna pista visible.
+            showStatus('Der Chat konnte nicht geöffnet werden: ' + err.message, 'error');
+        }
+    }
+
+    // Comprime una imagen en el navegador antes de enviarla, para que
+    // quepa cómodamente dentro del límite de tamaño de un documento
+    // de Firestore (se guarda como dataURL, igual que las fotos subidas).
+    function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 1280;
+                    let { width, height } = img;
+                    if (width > maxDim || height > maxDim) {
+                        const scale = maxDim / Math.max(width, height);
+                        width = Math.round(width * scale);
+                        height = Math.round(height * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.72));
+                };
+                img.onerror = () => reject(new Error('No se pudo leer la imagen'));
+                img.src = reader.result;
+            };
+            reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Convierte URLs sueltas dentro de un texto ya escapado en enlaces
+    // clicables, sin permitir inyección de HTML (el texto se escapa
+    // primero con escapeHtml y luego solo se envuelven las URLs).
+    const chatUrlPattern = /((https?:\/\/|www\.)[^\s<]+)/gi;
+
+    function linkifyEscapedText(escapedText) {
+        return escapedText.replace(chatUrlPattern, (match) => {
+            let href = match;
+            if (!/^https?:\/\//i.test(href)) href = 'https://' + href;
+            return `<a href="${href}" class="chat-msg-link" target="_blank" rel="noopener noreferrer">${match}</a>`;
+        });
+    }
+
+    function renderChatMessages(messages) {
+        if (!chatMessagesEl) return;
+        if (!messages.length) {
+            chatMessagesEl.innerHTML = '<p class="chat-empty">Schreib deine erste Nachricht…</p>';
+            return;
+        }
+        const myUid = auth.currentUser ? auth.currentUser.uid : null;
+        chatMessagesEl.innerHTML = messages.map(m => {
+            const mine = m.senderId === myUid;
+            const imageHtml = m.imageDataUrl ? `<img src="${m.imageDataUrl}" class="chat-msg-image" alt="Angehängtes Bild">` : '';
+            const textHtml = m.text ? `<div class="chat-msg-text">${linkifyEscapedText(escapeHtml(m.text))}</div>` : '';
+            const hasImage = !!m.imageDataUrl;
+            chatUrlPattern.lastIndex = 0;
+            const hasLink = !!(m.text && chatUrlPattern.test(m.text));
+            return `<div class="chat-msg ${mine ? 'mine' : 'theirs'}${hasImage ? ' has-image' : ''}${hasLink ? ' has-link' : ''}">${imageHtml}${textHtml}</div>`;
+        }).join('');
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    function subscribeToChatMessages(uid) {
+        if (chatMessagesUnsub) { chatMessagesUnsub(); chatMessagesUnsub = null; }
+        chatMessagesUnsub = onSnapshot(
+            query(chatMessagesRef(uid), orderBy('createdAt', 'asc')),
+            (snap) => renderChatMessages(snap.docs.map(d => ({ id: d.id, ...d.data() }))),
+            () => { if (chatMessagesEl) chatMessagesEl.innerHTML = '<p class="chat-empty">Die Unterhaltung konnte nicht geladen werden.</p>'; }
+        );
+    }
+
+    function markChatRead(uid, isAdminView) {
+        setDoc(chatDocRef(uid), isAdminView ? { unreadByAdmin: false } : { unreadByUser: false }, { merge: true }).catch(() => {});
+    }
+
+    async function sendChatMessage({ text, imageDataUrl }) {
+        if (!chatCurrentUid) return;
+        const user = auth.currentUser;
+        if (!user) return;
+        const senderRole = chatIsAdminView ? 'admin' : 'user';
+        try {
+            await addDoc(chatMessagesRef(chatCurrentUid), {
+                senderId: user.uid,
+                senderRole,
+                text: text || '',
+                imageDataUrl: imageDataUrl || null,
+                createdAt: new Date().toISOString()
+            });
+            await setDoc(chatDocRef(chatCurrentUid), {
+                lastMessageAt: new Date().toISOString(),
+                lastMessagePreview: imageDataUrl ? '📷 Bild' : text.slice(0, 80),
+                unreadByAdmin: senderRole === 'user',
+                unreadByUser: senderRole === 'admin'
+            }, { merge: true });
+        } catch (err) {
+            // Se muestra el error también dentro del propio chat (no solo
+            // en el status-msg del fondo, que puede pasar desapercibido
+            // detrás del modal) para poder diagnosticar el problema real
+            // (casi siempre son las reglas de seguridad de Firestore).
+            showStatus('Die Nachricht konnte nicht gesendet werden: ' + err.message, 'error');
+            if (chatMessagesEl) {
+                const errorEl = document.createElement('p');
+                errorEl.className = 'chat-empty';
+                errorEl.style.color = 'var(--danger)';
+                errorEl.textContent = 'Konnte nicht gesendet werden: ' + err.message;
+                chatMessagesEl.appendChild(errorEl);
+                chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+            }
+        }
+    }
+
+    function updateChatGrantButton() {
+        if (!chatGrantBtn) return;
+        chatGrantBtn.textContent = chatTargetUserAllowed ? 'Download entziehen' : 'Download gewähren';
+        chatGrantBtn.classList.toggle('revoke', chatTargetUserAllowed);
+        chatGrantBtn.classList.toggle('grant', !chatTargetUserAllowed);
+    }
+
+    function subscribeToChatTargetUser(uid) {
+        if (chatTargetUserUnsub) { chatTargetUserUnsub(); chatTargetUserUnsub = null; }
+        chatTargetUserUnsub = onSnapshot(doc(db, 'users', uid), (snap) => {
+            chatTargetUserAllowed = !!(snap.exists() && snap.data().downloadAllowed);
+            updateChatGrantButton();
+        });
+    }
+
+    async function openChatFor(uid, opts) {
+        opts = opts || {};
+        chatCurrentUid = uid;
+        chatIsAdminView = !!opts.isAdminView;
+
+        await ensureChatDoc(uid, opts.meta);
+
+        if (chatModalTitle) chatModalTitle.textContent = chatIsAdminView ? (opts.meta && (opts.meta.username || opts.meta.email) || 'Benutzer') : 'Chat mit dem Administrator';
+        if (chatModalSubtitle) chatModalSubtitle.textContent = chatIsAdminView ? 'Private Unterhaltung' : 'Schreib uns, wenn du Fragen zu deiner Registrierung oder deinem Download hast.';
+
+        if (chatGrantBtn) chatGrantBtn.classList.toggle('hidden', !chatIsAdminView);
+
+        if (chatIsAdminView) {
+            subscribeToChatTargetUser(uid);
+        } else if (chatTargetUserUnsub) {
+            chatTargetUserUnsub();
+            chatTargetUserUnsub = null;
+        }
+
+        subscribeToChatMessages(uid);
+        markChatRead(uid, chatIsAdminView);
+
+        if (chatBackdrop) chatBackdrop.classList.add('visible');
+    }
+
+    function closeChat() {
+        if (chatBackdrop) chatBackdrop.classList.remove('visible');
+        if (chatMessagesUnsub) { chatMessagesUnsub(); chatMessagesUnsub = null; }
+        if (chatTargetUserUnsub) { chatTargetUserUnsub(); chatTargetUserUnsub = null; }
+        chatCurrentUid = null;
+    }
+
+    if (chatCloseBtn) chatCloseBtn.addEventListener('click', closeChat);
+    if (chatBackdrop) {
+        chatBackdrop.addEventListener('click', (e) => {
+            if (e.target === chatBackdrop) closeChat();
+        });
+    }
+
+    if (chatGrantBtn) {
+        chatGrantBtn.addEventListener('click', async () => {
+            if (!chatCurrentUid) return;
+            chatGrantBtn.disabled = true;
+            try {
+                await setDoc(doc(db, 'users', chatCurrentUid), { downloadAllowed: !chatTargetUserAllowed }, { merge: true });
+                showStatus(!chatTargetUserAllowed ? 'Download für diesen Benutzer gewährt.' : 'Download für diesen Benutzer entzogen.', 'success');
+            } catch (err) {
+                showStatus('Die Berechtigung konnte nicht aktualisiert werden: ' + err.message, 'error');
+            } finally {
+                chatGrantBtn.disabled = false;
+            }
+        });
+    }
+
+    if (chatForm) {
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = chatTextInput.value.trim();
+            const file = chatImageInput.files[0];
+            let imageDataUrl = null;
+
+            if (file) {
+                try {
+                    imageDataUrl = await compressImageFile(file);
+                } catch (err) {
+                    showStatus('Das Bild konnte nicht verarbeitet werden.', 'error');
+                    return;
+                }
+                if (imageDataUrl.length > CHAT_MAX_IMAGE_DATAURL_LENGTH) {
+                    showStatus('Das Bild ist zu groß, versuche es mit einem kleineren.', 'error');
+                    return;
+                }
+            }
+
+            if (!text && !imageDataUrl) return;
+
+            chatTextInput.value = '';
+            chatImageInput.value = '';
+            if (chatAttachPreview) chatAttachPreview.classList.add('hidden');
+            await sendChatMessage({ text, imageDataUrl });
+        });
+    }
+
+    if (chatFab) {
+        chatFab.addEventListener('click', () => {
+            const user = auth.currentUser;
+            if (!user) return;
+            openChatFor(user.uid, { isAdminView: false, meta: getChatMeta(user) });
+        });
+    }
+
+    // Panel de administrador: lista de conversaciones (una por usuario).
+    function subscribeToChatsList() {
+        if (chatsListUnsub) { chatsListUnsub(); chatsListUnsub = null; }
+        chatsListUnsub = onSnapshot(collection(db, 'chats'), (snap) => {
+            const chats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderChatsList(chats);
+            updateAdminChatsBadge(chats);
+        }, (err) => {
+            const el = document.getElementById('chatsList');
+            if (el) el.innerHTML = '<p class="users-empty">Die Chats konnten nicht geladen werden: ' + escapeHtml(err.message) + '</p>';
+        });
+    }
+
+    function renderChatsList(chats) {
+        const el = document.getElementById('chatsList');
+        if (!el) return;
+        if (!chats.length) {
+            el.innerHTML = '<p class="users-empty">Es gibt noch keine Unterhaltungen.</p>';
+            return;
+        }
+        chats.sort((a, b) => (b.lastMessageAt || '').localeCompare(a.lastMessageAt || ''));
+        el.innerHTML = chats.map(c => {
+            const unread = !!c.unreadByAdmin;
+            const preview = c.lastMessagePreview || 'Noch keine Nachrichten';
+            return `
+                <div class="user-row chat-row ${unread ? 'unread' : ''}" data-uid="${c.id}" data-username="${escapeHtml(c.username || '')}" data-email="${escapeHtml(c.email || '')}">
+                    <div class="user-row-info">
+                        <span class="user-row-name">${escapeHtml(c.username || c.email || c.id)}${unread ? '<span class="chat-dot"></span>' : ''}</span>
+                        <span class="user-row-status none">${escapeHtml(preview)}</span>
+                    </div>
+                    <button type="button" class="user-toggle-btn grant chat-open-btn">Chat öffnen</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+        const row = e.target.closest('.chat-row');
+        if (!row || !isAdmin) return;
+        openChatFor(row.dataset.uid, {
+            isAdminView: true,
+            meta: { username: row.dataset.username, email: row.dataset.email }
+        });
+    });
+
+    /* ============================================
+       VISTA 1: AVISO DE EDAD Y ACCESO ADMIN
+       ============================================ */
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = loginForm.querySelector('.login-btn');
+
+    const scene = document.querySelector('.scene');
+    const ageConfirmBtn = document.getElementById('ageConfirmBtn');
+    const ageDeclineBtn = document.getElementById('ageDeclineBtn');
+    const adminLockBtn = document.getElementById('adminLockBtn');
+    const toAgeGate = document.getElementById('toAgeGate');
+    const loginError = document.getElementById('loginError');
+
+    /* ============================================
+       Verificación de edad (+18): reemplaza el
+       registro/login público. Cualquier visitante
+       puede confirmar su edad y entrar a la galería
+       sin crear una cuenta.
+       ============================================ */
+    ageConfirmBtn.addEventListener('click', () => {
+        goToGallery();
+        // Inicia una sesión anónima en segundo plano (sin pedir usuario ni
+        // contraseña) para que el visitante tenga un UID con el que poder
+        // escribirle al administrador desde la burbuja de chat, aunque
+        // nunca haya creado una cuenta. Si ya tenía una sesión (anónima o
+        // real) persistida de una visita anterior, no hace falta repetirlo.
+        if (!auth.currentUser) {
+            signInAnonymously(auth).catch(() => {
+                // Si falla (p. ej. el proveedor "Anónimo" está deshabilitado
+                // en Firebase Auth), el visitante sigue viendo la galería
+                // con normalidad, solo que sin burbuja de chat.
+            });
+        }
+    });
+
+    ageDeclineBtn.addEventListener('click', () => {
+        // El visitante indica que es menor de edad: se le saca del sitio.
+        window.location.replace('https://www.google.com');
+    });
+
+    /* ============================================
+       Candado de administrador: único punto de
+       entrada al formulario de login. Los visitantes
+       normales nunca ven este formulario a menos que
+       pulsen este botón discreto.
+       ============================================ */
+    function showAdminLogin() {
+        scene.classList.add('mode-admin');
+        loginError.classList.remove('visible');
+        loginError.textContent = '';
+        const firstField = document.getElementById('username');
+        if (firstField) firstField.focus();
+    }
+
+    function hideAdminLogin() {
+        scene.classList.remove('mode-admin');
+        loginError.classList.remove('visible');
+        loginError.textContent = '';
+    }
+
+    adminLockBtn.addEventListener('click', showAdminLogin);
+
+    toAgeGate.addEventListener('click', (e) => {
+        e.preventDefault();
+        hideAdminLogin();
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!loginForm.checkValidity()) return;
+
+        loginError.classList.remove('visible');
+        loginError.textContent = '';
+
+        const usernameVal = document.getElementById('username').value.trim();
+        const passwordVal = document.getElementById('password').value.trim();
+
+        const originalLabel = 'Anmelden';
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Anmeldung läuft...';
+
+        try {
+            await signInWithEmailAndPassword(auth, usernameToEmail(usernameVal), passwordVal);
+            loginBtn.textContent = 'Willkommen!';
+            setTimeout(() => {
+                loginBtn.disabled = false;
+                loginBtn.textContent = originalLabel;
+                goToGallery();
+            }, 700);
+        } catch (err) {
+            loginBtn.textContent = originalLabel;
+            loginBtn.disabled = false;
+            loginError.textContent = 'Benutzername oder Passwort falsch. Bitte versuche es erneut.';
+            loginError.classList.add('visible');
+        }
+    });
+
+    /* ============================================
+       HEADER DE NAVEGACIÓN (menú hamburguesa + secciones)
+       ============================================ */
+    const SECTION_META = {
+        inicio:  { title: 'Meine Galerie',    label: 'Startseite',   heading: 'Startseiten-Fotos' },
+        videos:  { title: 'Videos',           label: 'Videos',       heading: 'Videos' },
+        anime:   { title: 'Anime-Fotos',      label: 'Anime',        heading: 'Anime-Fotos' },
+        premium: { title: 'Premium-Fotos',    label: 'Premium',      heading: 'Premium-Fotos' },
+        adultos: { title: 'Inhalt +18',       label: '+18',          heading: 'Fotos +18' }
+    };
+    let currentSection = 'inicio';
+
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const navMenu = document.getElementById('navMenu');
+
+    if (hamburgerBtn && navMenu) {
+        hamburgerBtn.addEventListener('click', () => {
+            const isOpen = navMenu.classList.toggle('open');
+            hamburgerBtn.classList.toggle('open', isOpen);
+            hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        navMenu.querySelectorAll('.nav-link[data-section]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navMenu.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+                navMenu.classList.remove('open');
+                hamburgerBtn.classList.remove('open');
+                hamburgerBtn.setAttribute('aria-expanded', 'false');
+
+                currentSection = link.dataset.section || 'inicio';
+                currentPage = 1;
+                loadPage(currentSection, 1);
+                applyRoleUI();
+                if (typeof render === 'function') render();
+            });
+        });
+    }
+
+    /* ============================================
+       VISTA 2: PANEL DE ADMINISTRACIÓN (galería)
+       ============================================ */
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadModeTabs = document.getElementById('uploadModeTabs');
+    const uploadUrlZone = document.getElementById('uploadUrlZone');
+    const urlInput = document.getElementById('urlInput');
+    const urlImportBtn = document.getElementById('urlImportBtn');
+    const galleryGrid = document.getElementById('galleryGrid');
+    const emptyState = document.getElementById('emptyState');
+    const pagination = document.getElementById('pagination');
+    const photoCount = document.getElementById('photoCount');
+    const statusMsg = document.getElementById('statusMsg');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const cancelDelete = document.getElementById('cancelDelete');
+    const confirmDelete = document.getElementById('confirmDelete');
+    const bulkDeleteOpenBtn = document.getElementById('bulkDeleteOpenBtn');
+    const bulkDeleteModalBackdrop = document.getElementById('bulkDeleteModalBackdrop');
+    const bulkDeleteConfirmInput = document.getElementById('bulkDeleteConfirmInput');
+    const bulkDeleteCancel = document.getElementById('bulkDeleteCancel');
+    const bulkDeleteConfirm = document.getElementById('bulkDeleteConfirm');
+    const uploadCategoryTabs = document.getElementById('uploadCategoryTabs');
+    const uploadTargetLabel = document.getElementById('uploadTargetLabel');
+
+    // Pestañas del panel de administrador: Importar / Permisos / Mensajes,
+    // agrupadas en un solo bloque compacto en vez de tres paneles apilados.
+    const adminTabs = document.getElementById('adminTabs');
+    const adminPanels = {
+        upload: document.getElementById('uploadPanel'),
+        users: document.getElementById('usersPanel'),
+        chats: document.getElementById('chatsPanel')
+    };
+    const adminChatsBadge = document.getElementById('adminChatsBadge');
+
+    function setActiveAdminTab(tab) {
+        if (!adminTabs) return;
+        adminTabs.querySelectorAll('.admin-tab-btn').forEach(b => {
+            const active = b.dataset.adminTab === tab;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        Object.entries(adminPanels).forEach(([key, el]) => {
+            if (el) el.classList.toggle('admin-tab-hidden', key !== tab);
+        });
+    }
+
+    if (adminTabs) {
+        adminTabs.querySelectorAll('.admin-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => setActiveAdminTab(btn.dataset.adminTab || 'upload'));
+        });
+    }
+
+    // Actualiza el contador rojo en la pestaña "Mensajes" con la cantidad
+    // de conversaciones que el admin todavía no ha leído.
+    function updateAdminChatsBadge(chats) {
+        if (!adminChatsBadge) return;
+        const unreadCount = (chats || []).filter(c => c.unreadByAdmin).length;
+        adminChatsBadge.textContent = String(unreadCount);
+        adminChatsBadge.classList.toggle('hidden', unreadCount === 0);
+    }
+
+    let uploadCategory = 'inicio';
+    let uploadMediaType = 'image'; // solo aplica en categorías con selector de tipo (ver CATEGORIES_WITH_MEDIA_TYPE_TOGGLE)
+
+    // Categorías donde el admin elige manualmente entre Fotos/Videos con el
+    // toggle. "inicio" siempre son fotos y "videos" siempre son videos, así
+    // que no necesitan el selector.
+    const CATEGORIES_WITH_MEDIA_TYPE_TOGGLE = ['anime', 'premium', 'adultos'];
+
+    // Textos/íconos de la zona de carga según se estén importando fotos o videos
+    const uploadZoneIcon = document.getElementById('uploadZoneIcon');
+    const uploadZoneTitle = document.getElementById('uploadZoneTitle');
+    const uploadZoneSubtitle = document.getElementById('uploadZoneSubtitle');
+    const uploadZoneFormats = document.getElementById('uploadZoneFormats');
+
+    const uploadPanelTitle = document.getElementById('uploadPanelTitle');
+    const uploadPanelSubtitle = document.getElementById('uploadPanelSubtitle');
+    const uploadMediaTypeTabs = document.getElementById('uploadMediaTypeTabs');
+    const uploadUrlLabel = document.getElementById('uploadUrlLabel');
+
+    // La categoría "videos" siempre es video; en "anime", "premium" y "+18"
+    // el admin elige con el toggle Fotos/Videos; "inicio" siempre son fotos.
+    function isCurrentUploadVideo() {
+        if (uploadCategory === 'videos') return true;
+        if (CATEGORIES_WITH_MEDIA_TYPE_TOGGLE.includes(uploadCategory)) return uploadMediaType === 'video';
+        return false;
+    }
+
+    function updateUploadZoneUI() {
+        const isVideo = isCurrentUploadVideo();
+        if (uploadMediaTypeTabs) uploadMediaTypeTabs.classList.toggle('hidden', !CATEGORIES_WITH_MEDIA_TYPE_TOGGLE.includes(uploadCategory));
+        if (fileInput) fileInput.accept = isVideo ? 'video/*' : 'image/*';
+        if (uploadZoneIcon) uploadZoneIcon.textContent = isVideo ? '🎬' : '📷';
+        if (uploadZoneTitle) uploadZoneTitle.textContent = isVideo ? 'Ziehe deine Videos hierher' : 'Ziehe deine Bilder hierher';
+        if (uploadZoneSubtitle) uploadZoneSubtitle.textContent = isVideo
+            ? 'oder klicke, um sie auszuwählen — verwende kurze und leichte Clips'
+            : 'oder klicke, um sie auszuwählen — sie werden in höchster Qualität gespeichert';
+        if (uploadZoneFormats) {
+            uploadZoneFormats.innerHTML = isVideo
+                ? '<span>MP4</span><span>WEBM</span><span>MOV</span>'
+                : '<span>JPG</span><span>PNG</span><span>WEBP</span>';
+        }
+        if (uploadPanelTitle) uploadPanelTitle.textContent = isVideo ? 'Videos importieren' : 'Fotos importieren';
+        if (uploadPanelSubtitle) uploadPanelSubtitle.textContent = isVideo
+            ? 'Wähle den Bereich aus, in dem sie veröffentlicht werden, und ziehe dann deine Videos hinein oder wähle sie aus.'
+            : 'Wähle den Bereich aus, in dem sie veröffentlicht werden, und ziehe dann deine Bilder hinein oder wähle sie aus.';
+        if (uploadUrlLabel) uploadUrlLabel.textContent = isVideo
+            ? 'Füge eine oder mehrere Video-URLs ein (eine pro Zeile)'
+            : 'Füge eine oder mehrere Bild-URLs ein (eine pro Zeile)';
+        if (urlInput) urlInput.placeholder = isVideo
+            ? 'https://ejemplo.com/video1.mp4\nhttps://ejemplo.com/video2.mp4'
+            : 'https://ejemplo.com/foto1.jpg\nhttps://ejemplo.com/foto2.jpg';
+    }
+
+    if (uploadMediaTypeTabs) {
+        uploadMediaTypeTabs.querySelectorAll('.upload-media-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                uploadMediaTypeTabs.querySelectorAll('.upload-media-type-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
+                uploadMediaType = btn.dataset.mediaType || 'image';
+                updateUploadZoneUI();
+            });
+        });
+    }
+
+    if (uploadCategoryTabs) {
+        uploadCategoryTabs.querySelectorAll('.upload-cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                uploadCategoryTabs.querySelectorAll('.upload-cat-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
+                uploadCategory = btn.dataset.category || 'inicio';
+                if (!CATEGORIES_WITH_MEDIA_TYPE_TOGGLE.includes(uploadCategory)) {
+                    uploadMediaType = 'image';
+                    if (uploadMediaTypeTabs) {
+                        uploadMediaTypeTabs.querySelectorAll('.upload-media-type-btn').forEach(b => {
+                            b.classList.toggle('active', b.dataset.mediaType === 'image');
+                            b.setAttribute('aria-selected', b.dataset.mediaType === 'image' ? 'true' : 'false');
+                        });
+                    }
+                }
+                const meta = SECTION_META[uploadCategory] || SECTION_META.inicio;
+                if (uploadTargetLabel) uploadTargetLabel.textContent = meta.label;
+                updateUploadZoneUI();
+            });
+        });
+    }
+    updateUploadZoneUI();
+
+    let photos = [];
+    let pendingDeleteId = null;
+    const PHOTOS_PER_PAGE = 24;
+    let currentPage = 1;
+
+    // Colección de Firestore donde viven las fotos/videos (guardadas como
+    // base64 en dataUrl, que pueden pesar varios cientos de KB cada una).
+    //
+    // ANTES: se escuchaba con onSnapshot TODA la categoría de una vez
+    // (sin limit), así que para pintar la página 1 el navegador tenía que
+    // descargar el base64 completo de TODAS las fotos de esa sección
+    // -aunque solo se mostraran 24-. Con secciones grandes eso son varios
+    // MB antes de ver el primer ícono, y es la causa de la demora al
+    // iniciar la página.
+    //
+    // AHORA: cada página del grid pide al servidor SOLO esos 24
+    // documentos (query con orderBy + limit + startAfter), así que el
+    // peso descargado es proporcional a lo que realmente se muestra.
+    // La página 1 sigue siendo en tiempo real (onSnapshot) para que una
+    // foto recién subida aparezca sola sin recargar; las demás páginas
+    // se piden una sola vez (getDocs) cuando se navega a ellas.
+    //
+    // Nota: esto añade "orderBy('addedAt')" a una consulta que ya
+    // filtraba por "category", por lo que Firestore pedirá crear un
+    // índice compuesto la primera vez que se ejecute. Si aparece ese
+    // error en la consola, basta con abrir el enlace que Firebase
+    // muestra en el mensaje de error y crear el índice con un clic.
+    let photosLoading = true;
+    let currentPageUnsub = null;   // desuscribe el listener en tiempo real de la página 1
+    let loadSeq = 0;               // evita que respuestas de una navegación vieja pisen a la actual
+    const pageLastDocs = {};       // { [section]: [ultimoDocPag1, ultimoDocPag2, ...] } (cursores)
+    const sectionCounts = {};      // { [section]: totalDeFotosEnEsaCategoria }
+
+    function baseSectionQuery(section) {
+        // "inicio" es un feed mezclado: muestra fotos/videos de TODAS las
+        // categorías (inicio, videos, anime, premium, +18) juntas, en vez
+        // de filtrar solo por category == 'inicio'.
+        if (section === 'inicio') {
+            return query(collection(db, 'photos'), orderBy('addedAt', 'desc'));
+        }
+        return query(collection(db, 'photos'), where('category', '==', section), orderBy('addedAt', 'desc'));
+    }
+
+    async function fetchSectionCount(section) {
+        try {
+            // Consulta de conteo aparte (sin orderBy): solo necesita el
+            // índice automático de "category", nunca el compuesto.
+            // "inicio" cuenta TODA la colección (feed mezclado).
+            const countQuery = section === 'inicio'
+                ? collection(db, 'photos')
+                : query(collection(db, 'photos'), where('category', '==', section));
+            const snap = await getCountFromServer(countQuery);
+            sectionCounts[section] = snap.data().count;
+        } catch (err) {
+            sectionCounts[section] = null; // desconocido; la paginación se oculta hasta saberlo
+        }
+        if (currentSection === section) render();
+    }
+
+    // Asegura que existan los cursores necesarios para saltar directo a
+    // "page" (por ejemplo, si el usuario hace clic en el número 7 sin
+    // haber visitado las páginas 2-6 antes). Solo trae 24 documentos por
+    // página de por medio, nunca la categoría entera.
+    async function ensureCursorsUpTo(section, pagesNeeded) {
+        if (!pageLastDocs[section]) pageLastDocs[section] = [];
+        const cursors = pageLastDocs[section];
+        while (cursors.length < pagesNeeded) {
+            const afterDoc = cursors.length > 0 ? cursors[cursors.length - 1] : null;
+            let q = query(baseSectionQuery(section), limit(PHOTOS_PER_PAGE));
+            if (afterDoc) q = query(baseSectionQuery(section), startAfter(afterDoc), limit(PHOTOS_PER_PAGE));
+            const snap = await getDocs(q);
+            if (snap.empty) break;
+            cursors.push(snap.docs[snap.docs.length - 1]);
+            if (snap.docs.length < PHOTOS_PER_PAGE) break;
+        }
+    }
+
+    // Carga UNA página de UNA sección. Es la única función que toca
+    // Firestore para mostrar fotos.
+    async function loadPage(section, page) {
+        const seq = ++loadSeq;
+
+        if (currentPageUnsub) { currentPageUnsub(); currentPageUnsub = null; }
+
+        photosLoading = true;
+        photos = [];
+        render();
+
+        if (sectionCounts[section] === undefined) {
+            fetchSectionCount(section);
+        }
+
+        try {
+            if (page === 1) {
+                const q1 = query(baseSectionQuery(section), limit(PHOTOS_PER_PAGE));
+                currentPageUnsub = onSnapshot(q1, (snap) => {
+                    if (seq !== loadSeq) return;
+                    photos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    if (snap.docs.length) {
+                        pageLastDocs[section] = pageLastDocs[section] || [];
+                        pageLastDocs[section][0] = snap.docs[snap.docs.length - 1];
+                    }
+                    photosLoading = false;
+                    render();
+                }, (err) => {
+                    if (seq !== loadSeq) return;
+                    photosLoading = false;
+                    showStatus('Die Fotos konnten nicht von Firebase geladen werden: ' + err.message, 'error');
+                    render();
+                });
+            } else {
+                await ensureCursorsUpTo(section, page - 1);
+                if (seq !== loadSeq) return;
+                const cursors = pageLastDocs[section] || [];
+                const afterDoc = cursors[page - 2];
+                let q = query(baseSectionQuery(section), limit(PHOTOS_PER_PAGE));
+                if (afterDoc) q = query(baseSectionQuery(section), startAfter(afterDoc), limit(PHOTOS_PER_PAGE));
+                const snap = await getDocs(q);
+                if (seq !== loadSeq) return;
+                photos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                if (snap.docs.length) cursors[page - 1] = snap.docs[snap.docs.length - 1];
+                photosLoading = false;
+                render();
+            }
+        } catch (err) {
+            if (seq !== loadSeq) return;
+            photosLoading = false;
+            showStatus('Die Fotos konnten nicht von Firebase geladen werden: ' + err.message, 'error');
+            render();
+        }
+    }
+
+    // Invalida la caché de cursores/conteo de una sección (usar tras
+    // subir o borrar una foto, para que la paginación vuelva a coincidir
+    // con la realidad) y, si es la sección visible, recarga su página.
+    // Como "inicio" es un feed mezclado de todas las categorías, cualquier
+    // cambio en cualquier sección también debe invalidar "inicio".
+    function invalidateSection(section, reload) {
+        delete pageLastDocs[section];
+        delete sectionCounts[section];
+        if (section !== 'inicio') {
+            delete pageLastDocs.inicio;
+            delete sectionCounts.inicio;
+        }
+        const affectedSection = (currentSection === section || (section !== 'inicio' && currentSection === 'inicio'))
+            ? currentSection
+            : null;
+        if (reload && affectedSection) loadPage(affectedSection, currentPage);
+    }
+
+    function showStatus(msg, type) {
+        statusMsg.textContent = msg;
+        statusMsg.className = 'status-msg' + (type ? ' ' + type : '');
+        if (msg) {
+            setTimeout(() => {
+                if (statusMsg.textContent === msg) {
+                    statusMsg.textContent = '';
+                    statusMsg.className = 'status-msg';
+                }
+            }, 4000);
+        }
+    }
+
+    /* Utilidades de formato para la ficha de cada foto */
+    function formatBytes(bytes) {
+        if (!bytes && bytes !== 0) return '';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function formatDuration(seconds) {
+        const s = Math.round(seconds);
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return m + ':' + String(rem).padStart(2, '0');
+    }
+
+    function formatDate(iso) {
+        if (!iso) return '';
+        try {
+            return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' });
+        } catch {
+            return '';
+        }
+    }
+
+    function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+    }
+
+    function render() {
+        galleryGrid.innerHTML = '';
+
+        const isMixedSection = currentSection === 'inicio' || currentSection === 'anime' || currentSection === 'premium';
+        const isVideoSection = currentSection === 'videos';
+        const unitSingular = isMixedSection ? ' Element' : (isVideoSection ? ' Video' : ' Foto');
+        const unitPlural = isMixedSection ? ' Elemente' : (isVideoSection ? ' Videos' : ' Fotos');
+
+        // Mientras llega la primera respuesta de Firestore para esta sección
+        // se muestra una cuadrícula de "esqueletos" en vez de dejarla en
+        // blanco o mostrar "no hay fotos" antes de tiempo.
+        if (photosLoading) {
+            photoCount.textContent = 'Wird geladen…';
+            emptyState.style.display = 'none';
+            galleryGrid.style.display = 'grid';
+            const skeletonCount = Math.min(PHOTOS_PER_PAGE, 12);
+            for (let i = 0; i < skeletonCount; i++) {
+                const sk = document.createElement('div');
+                sk.className = 'photo-card skeleton-card';
+                sk.innerHTML = '<div class="photo-media skeleton-media"></div>';
+                galleryGrid.appendChild(sk);
+            }
+            renderPagination(1);
+            return;
+        }
+
+        // "photos" ya es solo la página actual (24 como máximo): el
+        // servidor hace la paginación, no hace falta recortar aquí.
+        const pagePhotos = photos;
+        const totalCount = sectionCounts[currentSection];
+        const knownCount = typeof totalCount === 'number';
+
+        photoCount.textContent = knownCount
+            ? totalCount + (totalCount === 1 ? unitSingular : unitPlural)
+            : 'Wird geladen…';
+
+        const isEmpty = knownCount && totalCount === 0;
+        emptyState.style.display = isEmpty ? 'block' : 'none';
+        emptyState.innerHTML = (isMixedSection
+                ? '<span class="icon">✨</span>Hier gibt es noch keinen Inhalt.'
+                : (isVideoSection ? '<span class="icon">🎬</span>In diesem Bereich gibt es noch keine Videos.' : '<span class="icon">🖼️</span>In diesem Bereich gibt es noch keine Fotos.')) +
+            (isAdmin ? '<br>Verwende das Panel oben, um ' + (isMixedSection ? 'die ersten Inhalte zu importieren.' : (isVideoSection ? 'die ersten Videos zu importieren.' : 'die ersten Bilder zu importieren.')) : '');
+        galleryGrid.style.display = isEmpty ? 'none' : 'grid';
+
+        const totalPages = knownCount ? Math.max(1, Math.ceil(totalCount / PHOTOS_PER_PAGE)) : currentPage;
+
+        const dayMs = 24 * 60 * 60 * 1000;
+        const now = Date.now();
+
+        pagePhotos.forEach(photo => {
+            const isNew = photo.addedAt && (now - new Date(photo.addedAt).getTime()) < dayMs;
+            const isVideo = photo.type === 'video';
+            const meta = [
+                photo.size ? formatBytes(photo.size) : null,
+                isVideo && photo.duration ? formatDuration(photo.duration) : null
+            ].filter(Boolean).join(' · ');
+
+            const card = document.createElement('div');
+            card.className = 'photo-card';
+            const catMeta = SECTION_META[photo.category] || SECTION_META.inicio;
+            // photo.url: enlace externo (import por URL, no pesa nada en Firestore).
+            // photo.dataUrl: fotos antiguas guardadas como base64.
+            const mediaSrc = photo.url || photo.dataUrl || '';
+            const mediaTag = isVideo
+                ? `<video src="${mediaSrc}" muted loop playsinline preload="metadata" title="${escapeHtml(photo.name)}"></video>`
+                : `<img src="${mediaSrc}" alt="${escapeHtml(photo.name)}" loading="lazy">`;
+            card.innerHTML = `
+                <div class="photo-media">
+                    ${mediaTag}
+                    ${isVideo ? `<span class="video-play-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    </span>` : ''}
+                    <div class="top-left-badges">
+                        <button class="download-btn" data-id="${photo.id}" aria-label="${isVideo ? 'Video' : 'Foto'} herunterladen" title="Herunterladen">
+                            <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        ${isNew ? '<span class="badge-new">NEU</span>' : ''}
+                    </div>
+                    <div class="overlay"></div>
+                    ${isAdmin ? `
+                    <button class="delete-btn" data-id="${photo.id}" aria-label="${isVideo ? 'Video' : 'Foto'} löschen" title="Löschen">
+                        <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7zm3-3h6l1 2H8l1-2zM4 7h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>` : ''}
+                </div>
+                ${(meta || isAdmin || isMixedSection) ? `
+                <div class="photo-info">
+                    <p class="photo-meta">${meta}${(isAdmin || isMixedSection) ? (meta ? ' · ' : '') + catMeta.label : ''}</p>
+                </div>` : ''}
+            `;
+            if (isVideo) {
+                const videoEl = card.querySelector('video');
+                const mediaEl = card.querySelector('.photo-media');
+                if (videoEl && mediaEl) {
+                    mediaEl.addEventListener('mouseenter', () => videoEl.play().catch(() => {}));
+                    mediaEl.addEventListener('mouseleave', () => { videoEl.pause(); videoEl.currentTime = 0; });
+                }
+            }
+            galleryGrid.appendChild(card);
+        });
+
+        renderPagination(totalPages);
+    }
+
+    function goToPage(page) {
+        currentPage = page;
+        loadPage(currentSection, page);
+        galleryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderPagination(totalPages) {
+        pagination.innerHTML = '';
+        if (totalPages <= 1) return;
+
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'page-btn';
+        prevBtn.textContent = '‹';
+        prevBtn.setAttribute('aria-label', 'Vorherige Seite');
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+        pagination.appendChild(prevBtn);
+
+        // Calcula qué números de página mostrar (con elipsis si hay muchas)
+        const pagesToShow = new Set([1, totalPages, currentPage, currentPage - 1, currentPage + 1]);
+        let lastRendered = 0;
+
+        for (let p = 1; p <= totalPages; p++) {
+            if (!pagesToShow.has(p)) continue;
+
+            if (p - lastRendered > 1) {
+                const ellipsis = document.createElement('span');
+                ellipsis.className = 'page-ellipsis';
+                ellipsis.textContent = '…';
+                pagination.appendChild(ellipsis);
+            }
+
+            const pageBtn = document.createElement('button');
+            pageBtn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+            pageBtn.textContent = p;
+            pageBtn.setAttribute('aria-label', 'Zur Seite ' + p + ' gehen');
+            if (p === currentPage) pageBtn.setAttribute('aria-current', 'page');
+            pageBtn.addEventListener('click', () => goToPage(p));
+            pagination.appendChild(pageBtn);
+
+            lastRendered = p;
+        }
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'page-btn';
+        nextBtn.textContent = '›';
+        nextBtn.setAttribute('aria-label', 'Nächste Seite');
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+        pagination.appendChild(nextBtn);
+    }
+
+    function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function getImageDimensions(dataUrl) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+            img.onerror = () => resolve({ width: null, height: null });
+            img.src = dataUrl;
+        });
+    }
+
+    // Igual que getImageDimensions pero para video: además de las
+    // dimensiones, obtiene la duración del clip para mostrarla en la ficha.
+    function getVideoMeta(dataUrl) {
+        return new Promise((resolve) => {
+            const vid = document.createElement('video');
+            vid.preload = 'metadata';
+            vid.onloadedmetadata = () => resolve({
+                width: vid.videoWidth || null,
+                height: vid.videoHeight || null,
+                duration: isFinite(vid.duration) ? vid.duration : null
+            });
+            vid.onerror = () => resolve({ width: null, height: null, duration: null });
+            vid.src = dataUrl;
+        });
+    }
+
+    async function handleFiles(fileList) {
+        const isVideoUpload = isCurrentUploadVideo();
+        const expectedPrefix = isVideoUpload ? 'video/' : 'image/';
+        const files = Array.from(fileList).filter(f => f.type.startsWith(expectedPrefix));
+
+        if (files.length === 0) {
+            showStatus(isVideoUpload ? 'Wähle gültige Videodateien aus.' : 'Wähle gültige Bilddateien aus.', 'error');
+            return;
+        }
+
+        const label = (SECTION_META[uploadCategory] || SECTION_META.inicio).label;
+        showStatus('Importiere ' + files.length + (files.length === 1 ? (isVideoUpload ? ' Video...' : ' Foto...') : (isVideoUpload ? ' Videos...' : ' Fotos...')) + ' in "' + label + '"');
+
+        let imported = 0;
+        for (const file of files) {
+            try {
+                const dataUrl = await fileToDataUrl(file);
+
+                // Firestore limita cada documento a ~1MB, y el base64 pesa
+                // ~33% más que el archivo original: se descartan los archivos
+                // que no entrarían para evitar que falle el guardado. Para
+                // video esto obliga a usar clips muy cortos y de baja resolución.
+                if (dataUrl.length > 900000) {
+                    showStatus(
+                        '"' + file.name + '" ist zu groß, um als Base64 gespeichert zu werden (max. ~650KB). ' +
+                        (isVideoUpload ? 'Verwende einen kürzeren Clip oder eine geringere Auflösung und versuche es erneut.' : 'Komprimiere es und versuche es erneut.'),
+                        'error'
+                    );
+                    continue;
+                }
+
+                const docData = {
+                    name: file.name,
+                    dataUrl,
+                    size: file.size,
+                    type: isVideoUpload ? 'video' : 'image',
+                    category: uploadCategory,
+                    addedAt: new Date().toISOString(),
+                    ownerUid: auth.currentUser ? auth.currentUser.uid : null
+                };
+
+                if (isVideoUpload) {
+                    const { width, height, duration } = await getVideoMeta(dataUrl);
+                    docData.width = width;
+                    docData.height = height;
+                    docData.duration = duration;
+                } else {
+                    const { width, height } = await getImageDimensions(dataUrl);
+                    docData.width = width;
+                    docData.height = height;
+                }
+
+                await addDoc(collection(db, 'photos'), docData);
+                imported++;
+            } catch (err) {
+                showStatus('Beim Hochladen von "' + file.name + '" ist ein Problem aufgetreten: ' + err.message, 'error');
+            }
+        }
+
+        if (imported > 0) {
+            // El conteo y los cursores de página quedaron desactualizados
+            // con las fotos nuevas: se invalidan. Si esa categoría es la
+            // que se está viendo, se vuelve a la página 1 (que es en
+            // tiempo real) para verlas de inmediato.
+            if (currentSection === uploadCategory) currentPage = 1;
+            invalidateSection(uploadCategory, true);
+            showStatus(isVideoUpload ? 'Videos erfolgreich importiert.' : 'Fotos erfolgreich importiert.', 'success');
+        }
+        fileInput.value = '';
+    }
+
+    function isLikelyUrl(str) {
+        try {
+            const u = new URL(str);
+            return u.protocol === 'http:' || u.protocol === 'https:';
+        } catch {
+            return false;
+        }
+    }
+
+    function nameFromUrl(url) {
+        try {
+            const path = new URL(url).pathname;
+            const last = path.split('/').filter(Boolean).pop();
+            return last ? decodeURIComponent(last) : url;
+        } catch {
+            return url;
+        }
+    }
+
+    // Importa fotos/videos a partir de URLs externas ya alojadas en otro
+    // sitio (imgur, un CDN propio, etc.). No se descarga ni se convierte
+    // nada a base64: el documento de Firestore solo guarda el enlace, así
+    // que pesa unos pocos bytes en vez de cientos de KB. Esto es lo que
+    // hace que la galería cargue rápido sin importar cuántas fotos tenga.
+    async function handleUrlImport(rawText) {
+        const isVideoUpload = isCurrentUploadVideo();
+        const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+        const urls = lines.filter(isLikelyUrl);
+        const invalidCount = lines.length - urls.length;
+
+        if (urls.length === 0) {
+            showStatus('Füge mindestens eine gültige URL ein (die mit http:// oder https:// beginnt).', 'error');
+            return;
+        }
+        if (invalidCount > 0) {
+            showStatus(invalidCount + ' Zeile(n) sahen nicht wie eine gültige URL aus und wurden ignoriert.', 'error');
+        }
+
+        const label = (SECTION_META[uploadCategory] || SECTION_META.inicio).label;
+        showStatus('Importiere ' + urls.length + (urls.length === 1 ? (isVideoUpload ? ' Video...' : ' Foto...') : (isVideoUpload ? ' Videos...' : ' Fotos...')) + ' in "' + label + '"');
+
+        let imported = 0;
+        for (const url of urls) {
+            try {
+                const docData = {
+                    name: nameFromUrl(url),
+                    url,
+                    type: isVideoUpload ? 'video' : 'image',
+                    category: uploadCategory,
+                    addedAt: new Date().toISOString(),
+                    ownerUid: auth.currentUser ? auth.currentUser.uid : null
+                };
+
+                // Intenta leer dimensiones/duración directamente de la URL
+                // (no requiere CORS: solo se piden metadatos, no los
+                // píxeles). Si el host bloquea el hotlinking o tarda
+                // demasiado, se sigue guardando la foto igual, solo sin
+                // esos datos extra.
+                if (isVideoUpload) {
+                    const { width, height, duration } = await getVideoMeta(url);
+                    docData.width = width;
+                    docData.height = height;
+                    docData.duration = duration;
+                } else {
+                    const { width, height } = await getImageDimensions(url);
+                    docData.width = width;
+                    docData.height = height;
+                }
+
+                await addDoc(collection(db, 'photos'), docData);
+                imported++;
+            } catch (err) {
+                showStatus('Beim Importieren von "' + url + '" ist ein Problem aufgetreten: ' + err.message, 'error');
+            }
+        }
+
+        if (imported > 0) {
+            if (currentSection === uploadCategory) currentPage = 1;
+            invalidateSection(uploadCategory, true);
+            showStatus(imported + (imported === 1 ? (isVideoUpload ? ' Video importiert' : ' Foto importiert') : (isVideoUpload ? ' Videos importiert' : ' Fotos importiert')) + '.', 'success');
+        }
+        if (urlInput) urlInput.value = '';
+    }
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+    // Alterna entre "Subir archivo" (base64) y "Pegar URL" (enlace externo,
+    // sin peso extra en Firestore).
+    if (uploadModeTabs) {
+        uploadModeTabs.querySelectorAll('.upload-mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                uploadModeTabs.querySelectorAll('.upload-mode-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
+                const mode = btn.dataset.mode || 'file';
+                if (uploadZone) uploadZone.classList.toggle('hidden', mode !== 'file');
+                if (uploadUrlZone) uploadUrlZone.classList.toggle('hidden', mode !== 'url');
+            });
+        });
+    }
+
+    if (urlImportBtn) {
+        urlImportBtn.addEventListener('click', () => {
+            if (urlInput) handleUrlImport(urlInput.value);
+        });
+    }
+
+    ['dragenter', 'dragover'].forEach(evt => {
+        uploadZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+        uploadZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+        });
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files) {
+            handleFiles(e.dataTransfer.files);
+        }
+    });
+
+    galleryGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.delete-btn');
+        if (!btn) return;
+        pendingDeleteId = btn.dataset.id;
+        modalBackdrop.classList.add('visible');
+    });
+
+    cancelDelete.addEventListener('click', () => {
+        pendingDeleteId = null;
+        modalBackdrop.classList.remove('visible');
+    });
+
+    modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+            pendingDeleteId = null;
+            modalBackdrop.classList.remove('visible');
+        }
+    });
+
+    confirmDelete.addEventListener('click', async () => {
+        if (pendingDeleteId) {
+            try {
+                await deleteDoc(doc(db, 'photos', pendingDeleteId));
+                // Al borrar cambian los conteos y los cursores de página
+                // de esta sección: se invalidan y se recarga la página
+                // actual para que la paginación siga siendo correcta.
+                invalidateSection(currentSection, true);
+                showStatus('Foto gelöscht.', 'success');
+            } catch (err) {
+                showStatus('Konnte nicht gelöscht werden: ' + err.message, 'error');
+            }
+        }
+        pendingDeleteId = null;
+        modalBackdrop.classList.remove('visible');
+    });
+
+    /* ============================================
+       ZONA DE PELIGRO: borrar TODAS las fotos/videos
+       de TODAS las secciones de una sola vez. Requiere
+       escribir "ELIMINAR" para confirmar, porque no hay
+       vuelta atrás.
+       ============================================ */
+    function closeBulkDeleteModal() {
+        if (bulkDeleteModalBackdrop) bulkDeleteModalBackdrop.classList.remove('visible');
+        if (bulkDeleteConfirmInput) bulkDeleteConfirmInput.value = '';
+        if (bulkDeleteConfirm) bulkDeleteConfirm.disabled = true;
+    }
+
+    if (bulkDeleteOpenBtn) {
+        bulkDeleteOpenBtn.addEventListener('click', () => {
+            if (bulkDeleteModalBackdrop) bulkDeleteModalBackdrop.classList.add('visible');
+            if (bulkDeleteConfirmInput) bulkDeleteConfirmInput.focus();
+        });
+    }
+
+    if (bulkDeleteCancel) {
+        bulkDeleteCancel.addEventListener('click', closeBulkDeleteModal);
+    }
+
+    if (bulkDeleteModalBackdrop) {
+        bulkDeleteModalBackdrop.addEventListener('click', (e) => {
+            if (e.target === bulkDeleteModalBackdrop) closeBulkDeleteModal();
+        });
+    }
+
+    if (bulkDeleteConfirmInput && bulkDeleteConfirm) {
+        bulkDeleteConfirmInput.addEventListener('input', () => {
+            bulkDeleteConfirm.disabled = bulkDeleteConfirmInput.value.trim() !== 'LÖSCHEN';
+        });
+    }
+
+    async function deleteAllPhotos() {
+        try {
+            showStatus('Alle Fotos und Videos werden gelöscht, einen Moment…');
+            const allDocs = await getDocs(collection(db, 'photos'));
+
+            // Firestore permite hasta 500 operaciones por lote: se borra
+            // en tandas de 450 para dejar margen.
+            const docs = allDocs.docs;
+            for (let i = 0; i < docs.length; i += 450) {
+                const batch = writeBatch(db);
+                docs.slice(i, i + 450).forEach(d => batch.delete(d.ref));
+                await batch.commit();
+            }
+
+            // Toda la caché de conteos/cursores quedó obsoleta para todas
+            // las secciones, no solo la actual.
+            Object.keys(pageLastDocs).forEach(k => delete pageLastDocs[k]);
+            Object.keys(sectionCounts).forEach(k => delete sectionCounts[k]);
+            currentPage = 1;
+            loadPage(currentSection, 1);
+
+            showStatus(docs.length + ' Element(e) gelöscht. Die Galerie ist jetzt leer.', 'success');
+        } catch (err) {
+            showStatus('Die Galerie konnte nicht geleert werden: ' + err.message, 'error');
+        }
+    }
+
+    if (bulkDeleteConfirm) {
+        bulkDeleteConfirm.addEventListener('click', async () => {
+            if (bulkDeleteConfirmInput && bulkDeleteConfirmInput.value.trim() === 'LÖSCHEN') {
+                closeBulkDeleteModal();
+                await deleteAllPhotos();
+            }
+        });
+    }
+
+    /* ============================================
+       BOTÓN DE DESCARGA: muestra aviso de registro
+       requerido (con temporizador de 2 minutos
+       mientras el usuario se registra) en lugar de
+       descargar directamente
+       ============================================ */
+    const downloadGateBackdrop = document.getElementById('downloadGateBackdrop');
+    const downloadGateClose = document.getElementById('downloadGateClose');
+    const downloadGateRegister = document.getElementById('downloadGateRegister');
+    const downloadGateTitle = document.getElementById('downloadGateTitle');
+    const downloadGateText = document.getElementById('downloadGateText');
+    const DOWNLOAD_REGISTER_URL = 'https://clicknlook.site/a/rkMOrT2NX5Cy1JN';
+    const DOWNLOAD_WAIT_SECONDS = 120; // 2 minutos
+    const DOWNLOAD_UNLOCK_KEY = 'mylead_offer_completed';
+    const TELEGRAM_CHAT_URL = 'https://t.me/Lenaschultz';
+
+    let downloadGateTimerId = null;
+    let downloadGatePendingId = null;
+
+    function formatearTiempo(segundos) {
+        const m = Math.floor(segundos / 60);
+        const s = segundos % 60;
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // Estado inicial del modal: botón habilitado, invita a registrarse.
+    function setDownloadGateInitialState() {
+        if (downloadGateTimerId) {
+            clearInterval(downloadGateTimerId);
+            downloadGateTimerId = null;
+        }
+        if (downloadGateTitle) downloadGateTitle.textContent = 'Registriere dich, um herunterzuladen';
+        if (downloadGateText) downloadGateText.textContent = 'Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren.';
+        if (downloadGateRegister) {
+            downloadGateRegister.disabled = false;
+            downloadGateRegister.style.opacity = '1';
+            downloadGateRegister.style.cursor = 'pointer';
+            downloadGateRegister.textContent = 'Kostenloses Konto erstellen';
+            downloadGateRegister.onclick = handleDownloadGateRegisterClick;
+        }
+    }
+
+    // Paso 1: el usuario abre el link de registro y arranca la cuenta
+    // regresiva de 2 minutos mientras completa el registro.
+    function handleDownloadGateRegisterClick() {
+        window.open(DOWNLOAD_REGISTER_URL, '_blank', 'noopener,noreferrer');
+
+        let tiempoRestante = DOWNLOAD_WAIT_SECONDS;
+
+        if (downloadGateTitle) downloadGateTitle.textContent = 'Schließe deine Registrierung ab';
+        if (downloadGateText) downloadGateText.textContent = 'Die Registrierungsseite wurde in einem neuen Tab geöffnet. Komm hierher zurück, sobald du fertig bist, um den Download freizuschalten.';
+
+        downloadGateRegister.disabled = true;
+        downloadGateRegister.style.opacity = '0.6';
+        downloadGateRegister.style.cursor = 'not-allowed';
+        downloadGateRegister.onclick = null;
+        downloadGateRegister.textContent = `Warte ${formatearTiempo(tiempoRestante)}, um fortzufahren...`;
+
+        downloadGateTimerId = setInterval(() => {
+            tiempoRestante--;
+            if (tiempoRestante > 0) {
+                downloadGateRegister.textContent = `Warte ${formatearTiempo(tiempoRestante)}, um fortzufahren...`;
+            } else {
+                clearInterval(downloadGateTimerId);
+                downloadGateTimerId = null;
+                // El tiempo de espera terminó: se muestra solo el
+                // aviso con el contacto de soporte en Telegram.
+                showDownloadGateTelegramNotice();
+            }
+        }, 1000);
+    }
+
+    // Al terminar el temporizador de 2 minutos: se muestra únicamente
+    // una notificación invitando a escribir al soporte de Telegram para
+    // obtener acceso a descargas ilimitadas.
+    function showDownloadGateTelegramNotice() {
+        if (downloadGateTitle) downloadGateTitle.textContent = 'Hinweis';
+        if (downloadGateText) {
+            downloadGateText.innerHTML = 'Wenn du den Inhalt nicht herunterladen konntest, schreib mir einfach im privaten Support-Chat auf Telegram.<br><br>Unsere Berater geben dir Zugang zu unbegrenzten Downloads.<br><br>' +
+                `<a href="${TELEGRAM_CHAT_URL}" target="_blank" rel="noopener noreferrer" class="chat-msg-link">${TELEGRAM_CHAT_URL}</a>`;
+        }
+        if (downloadGateRegister) {
+            downloadGateRegister.disabled = false;
+            downloadGateRegister.style.opacity = '1';
+            downloadGateRegister.style.cursor = 'pointer';
+            downloadGateRegister.textContent = 'Verstanden';
+            downloadGateRegister.onclick = closeDownloadGate;
+        }
+    }
+
+    function triggerPhotoDownload(photoId) {
+        const photo = photos.find(p => p.id === photoId);
+        if (!photo) return;
+        const src = photo.url || photo.dataUrl;
+        if (!src) return;
+        const link = document.createElement('a');
+        link.href = src;
+        link.download = photo.name || 'download';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    }
+
+    // Estado del modal cuando el usuario ya se registró (Telegram) pero
+    // el administrador todavía no le ha concedido el permiso de descarga.
+    function setDownloadGatePendingApprovalState() {
+        if (downloadGateTimerId) {
+            clearInterval(downloadGateTimerId);
+            downloadGateTimerId = null;
+        }
+        if (downloadGateTitle) downloadGateTitle.textContent = 'Download wartet auf Genehmigung';
+        if (downloadGateText) downloadGateText.textContent = 'Du hast deine Registrierung bereits abgeschlossen. Ein Administrator muss deine Download-Berechtigung aktivieren; wir benachrichtigen dich hier, sobald es so weit ist.';
+        if (downloadGateRegister) {
+            downloadGateRegister.disabled = true;
+            downloadGateRegister.style.opacity = '0.6';
+            downloadGateRegister.style.cursor = 'not-allowed';
+            downloadGateRegister.textContent = 'Warte auf Genehmigung durch den Administrator...';
+            downloadGateRegister.onclick = null;
+        }
+    }
+
+    function openDownloadGate(photoId) {
+        downloadGatePendingId = photoId;
+        const codeBox = document.getElementById('downloadGateCodeBox');
+        if (codeBox && auth.currentUser) {
+            document.getElementById('downloadGateCode').textContent = getUserCode(auth.currentUser.uid);
+            codeBox.classList.remove('hidden');
+        }
+
+        // Ya tiene permiso concedido por el admin: se descarga directo,
+        // sin volver a mostrar el modal.
+        if (currentUserCanDownload) {
+            triggerPhotoDownload(photoId);
+            return;
+        }
+
+        // Ya pasó por el registro/Telegram antes, pero el admin todavía
+        // no aprobó su descarga: se le muestra el estado de espera en
+        // vez de hacerlo repetir el registro.
+        if (localStorage.getItem(DOWNLOAD_UNLOCK_KEY) === 'true') {
+            setDownloadGatePendingApprovalState();
+        } else {
+            setDownloadGateInitialState();
+        }
+        if (downloadGateBackdrop) downloadGateBackdrop.classList.add('visible');
+    }
+
+    function closeDownloadGate() {
+        if (downloadGateBackdrop) downloadGateBackdrop.classList.remove('visible');
+        if (downloadGateTimerId) {
+            clearInterval(downloadGateTimerId);
+            downloadGateTimerId = null;
+        }
+    }
+
+    galleryGrid.addEventListener('click', (e) => {
+        const downloadBtn = e.target.closest('.download-btn');
+        if (!downloadBtn) return;
+        // El administrador siempre puede descargar sin pasar por el gate.
+        if (isAdmin) {
+            triggerPhotoDownload(downloadBtn.dataset.id);
+            return;
+        }
+        openDownloadGate(downloadBtn.dataset.id);
+    });
+
+    if (downloadGateClose) {
+        downloadGateClose.addEventListener('click', closeDownloadGate);
+    }
+
+    if (downloadGateBackdrop) {
+        downloadGateBackdrop.addEventListener('click', (e) => {
+            if (e.target === downloadGateBackdrop) closeDownloadGate();
+        });
+    }
+
+    /* ============================================
+       Estado inicial: Firebase Auth avisa si ya hay
+       una sesión activa (persiste entre recargas)
+       ============================================ */
+    onAuthStateChanged(auth, async (user) => {
+        if (user) {
+            isAdmin = user.email === ADMIN_EMAIL;
+            updateUserMenu(user);
+            goToGallery();
+            await ensureUserDoc(user);
+            subscribeToUserDoc(user.uid);
+            if (isAdmin) {
+                subscribeToUsersList();
+                subscribeToChatsList();
+                if (chatFabUnreadUnsub) { chatFabUnreadUnsub(); chatFabUnreadUnsub = null; }
+                if (chatFabBadge) chatFabBadge.classList.add('hidden');
+                if (chatFab) chatFab.classList.remove('has-unread');
+            } else {
+                if (usersListUnsub) { usersListUnsub(); usersListUnsub = null; }
+                if (chatsListUnsub) { chatsListUnsub(); chatsListUnsub = null; }
+                subscribeToChatFabUnread(user.uid);
+            }
+        } else {
+            isAdmin = false;
+            updateUserMenu(null);
+            currentUserCanDownload = false;
+            closeChat();
+            if (currentUserDocUnsub) { currentUserDocUnsub(); currentUserDocUnsub = null; }
+            if (usersListUnsub) { usersListUnsub(); usersListUnsub = null; }
+            if (chatsListUnsub) { chatsListUnsub(); chatsListUnsub = null; }
+            if (chatFabUnreadUnsub) { chatFabUnreadUnsub(); chatFabUnreadUnsub = null; }
+            if (chatFabBadge) chatFabBadge.classList.add('hidden');
+            if (chatFab) chatFab.classList.remove('has-unread');
+            if (body.classList.contains('view-gallery')) goToLogin();
+        }
+    });
+
+    /* ============================================
+       PWA: registro del Service Worker + lógica de
+       instalación / detección de instalación previa.
+       ============================================ */
+    (function () {
+        // Marca antigua: se borra porque seguía activa tras desinstalar la app.
+        try { localStorage.removeItem('pwa_app_installed'); } catch (e) {}
+        let dismissedThisVisit = false;
+
+        const banner = document.getElementById('pwaInstallBanner');
+        const bannerTitle = document.getElementById('pwaInstallTitle');
+        const bannerSubtitle = document.getElementById('pwaInstallSubtitle');
+        const btnInstall = document.getElementById('pwaInstallBtn');
+        const btnClose = document.getElementById('pwaInstallClose');
+        const iosSheetBackdrop = document.getElementById('pwaIosSheetBackdrop');
+        const iosSheetClose = document.getElementById('pwaIosSheetClose');
+
+        if (!banner) return;
+
+        // Registrar el Service Worker (requisito para que la app sea instalable)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {
+                    // Si falla el registro, simplemente no se ofrece instalación offline avanzada.
+                });
+            });
+        }
+
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        function isRunningStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches ||
+                window.navigator.standalone === true;
+        }
+
+        function showBanner() {
+            if (dismissedThisVisit) return;
+            banner.hidden = false;
+            requestAnimationFrame(() => banner.classList.add('visible'));
+        }
+
+        function hideBanner() {
+            banner.classList.remove('visible');
+            setTimeout(() => { banner.hidden = true; }, 400);
+        }
+
+        // Abierta como app instalada: no hace falta ningún aviso.
+        if (isRunningStandalone()) return;
+
+        let deferredPrompt = null;
+
+        function showInstall() {
+            banner.classList.remove('pwa-already-installed');
+            bannerTitle.textContent = 'App installieren';
+            bannerSubtitle.textContent = 'Füge sie für schnelleren Zugriff zum Startbildschirm hinzu';
+            showBanner();
+        }
+
+        function showInstalled() {
+            banner.classList.add('pwa-already-installed');
+            bannerTitle.textContent = 'Die App ist bereits installiert';
+            bannerSubtitle.textContent = 'Öffne sie über das Symbol auf deinem Startbildschirm';
+            showBanner();
+        }
+
+        // El navegador solo lanza este evento si la app NO está instalada.
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstall();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            showInstalled();
+        });
+
+        // Comprobación real de instalación (Chrome en Android).
+        async function checkInstalled() {
+            let installed = false;
+            if (navigator.getInstalledRelatedApps) {
+                try {
+                    installed = (await navigator.getInstalledRelatedApps()).length > 0;
+                } catch (e) {}
+            }
+            if (deferredPrompt) return;
+            if (installed) showInstalled(); else showInstall();
+        }
+        checkInstalled();
+
+        // Instrucciones manuales cuando no hay instalación automática.
+        function openSheet() {
+            const steps = isIos
+                ? ['Tippe in Safari auf <strong>Teilen</strong> ⬆️.',
+                   'Wähle <strong>„Zum Home-Bildschirm“</strong>.',
+                   'Bestätige mit <strong>„Hinzufügen“</strong>.']
+                : ['Öffne diese Seite in <strong>Chrome</strong>.',
+                   'Tippe auf das Menü <strong>⋮</strong>.',
+                   'Wähle <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong>.'];
+            document.getElementById('pwaSheetSteps').innerHTML = steps.map(t => '<li>' + t + '</li>').join('');
+            iosSheetBackdrop.hidden = false;
+            requestAnimationFrame(() => iosSheetBackdrop.classList.add('visible'));
+        }
+
+        btnInstall.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                const promptEvent = deferredPrompt;
+                deferredPrompt = null;
+                promptEvent.prompt();
+                await promptEvent.userChoice;
+                hideBanner();
+            } else {
+                openSheet();
+            }
+        });
+
+        btnClose.addEventListener('click', () => {
+            dismissedThisVisit = true;
+            hideBanner();
+        });
+
+        function closeIosSheet() {
+            iosSheetBackdrop.classList.remove('visible');
+            setTimeout(() => { iosSheetBackdrop.hidden = true; }, 300);
+        }
+
+        if (iosSheetClose) iosSheetClose.addEventListener('click', closeIosSheet);
+        if (iosSheetBackdrop) {
+            iosSheetBackdrop.addEventListener('click', (e) => {
+                if (e.target === iosSheetBackdrop) closeIosSheet();
+            });
+        }
+    })();
+</script>
+<script>
+    /* Contador simulado: oscila alrededor de 17468 (no mide visitas reales) */
+    (function () {
+        const BASE = 17468;    // número central
+        const RANGO = 150;     // máximo que se aleja hacia arriba o abajo
+        const el = document.getElementById('onlineCount');
+        if (!el) return;
+        let actual = BASE;
+
+        function actualizar() {
+            const cambio = Math.floor(Math.random() * 25) - 12;  // de -12 a +12
+            const regreso = Math.round((BASE - actual) * 0.08);  // tira hacia la base
+            actual = Math.min(BASE + RANGO, Math.max(BASE - RANGO, actual + cambio + regreso));
+            el.textContent = actual.toLocaleString('de-DE');
+            setTimeout(actualizar, 2000 + Math.random() * 2000); // cada 2 a 4 s
+        }
+        setTimeout(actualizar, 2000);
+    })();
+</script>
+<dialog class="promo-dialog" id="promoDialog" aria-labelledby="promoTitle">
+    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+    <h3 id="promoTitle">Lust auf neue Kontakte? 💬</h3>
+    <p>Entdecke auf <strong>Gruppenlink.de</strong> WhatsApp-Gruppen zu vielen Themen. Finde deine Gruppe und chatte einfach mit!</p>
+    <a class="promo-go" id="promoGo" href="https://gruppenlink.de" target="_blank" rel="noopener noreferrer">Gruppen entdecken</a>
+    <button type="button" class="promo-later" id="promoLater">Vielleicht später</button>
+</dialog>
+<script>
+    // Aviso de gruppenlink.de cada 2 a 3 minutos.
+    (function () {
+        const dialog = document.getElementById('promoDialog');
+        const login = document.getElementById('loginPage');
+
+        function schedule() {
+            setTimeout(show, 120000 + Math.random() * 60000);
+        }
+
+        function show() {
+            // No interrumpir en el aviso de edad ni con la pestaña en segundo plano.
+            const onLogin = login && login.getClientRects().length > 0;
+            if (document.hidden || onLogin) { schedule(); return; }
+            dialog.showModal();
+        }
+
+        document.getElementById('promoLater').addEventListener('click', () => dialog.close());
+        document.getElementById('promoGo').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', schedule);
+        schedule();
+    })();
+</script>
+</body>
+</html>
