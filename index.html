@@ -5038,12 +5038,14 @@
 <dialog id="previewDialog" aria-label="Vorschau">
     <button type="button" id="previewClose" aria-label="Schließen">&times;</button>
     <div id="previewBody"></div>
+    <button type="button" id="previewRegister">Kostenlos registrieren</button>
 </dialog>
 <style>
     #previewDialog { position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 0; border: none; background: transparent; max-width: 94vw; max-height: 94vh; overflow: visible; }
     #previewDialog::backdrop { background: rgba(0,0,0,0.9); }
-    #previewBody img, #previewBody video { display: block; max-width: 94vw; max-height: 88vh; border-radius: 12px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+    #previewBody img, #previewBody video { display: block; max-width: 94vw; max-height: 78vh; border-radius: 12px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
     #previewBody img { pointer-events: none; }
+    #previewRegister { display: block; width: 100%; min-width: 240px; margin-top: 12px; padding: 14px; border: none; border-radius: 999px; background: #cba35a; color: #16110a; font: inherit; font-weight: 700; cursor: pointer; }
     #previewClose { position: absolute; top: 8px; right: 8px; z-index: 2; width: 38px; height: 38px; border: none; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; font-size: 1.4rem; cursor: pointer; }
     #galleryGrid .photo-media { cursor: zoom-in; -webkit-touch-callout: none; user-select: none; }
     #galleryGrid img, #galleryGrid video { -webkit-user-drag: none; }
@@ -5055,6 +5057,12 @@
         const dialog = document.getElementById('previewDialog');
         const body = document.getElementById('previewBody');
         if (!grid || !dialog) return;
+        let downloadBtn = null;
+        // Mismo recorrido que el botón de descarga: registro, o descarga si ya está autorizado.
+        document.getElementById('previewRegister').addEventListener('click', () => {
+            dialog.close();
+            if (downloadBtn) downloadBtn.click();
+        });
 
         grid.addEventListener('click', (e) => {
             if (e.target.closest('button')) return;
@@ -5073,6 +5081,9 @@
                 el.setAttribute('controlsList', 'nodownload noremoteplayback');
                 original.pause();
             }
+            let card = media;
+            while (card !== grid && !card.querySelector('.download-btn')) card = card.parentElement;
+            downloadBtn = card.querySelector('.download-btn');
             body.replaceChildren(el);
             dialog.showModal();
         });
