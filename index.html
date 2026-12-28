@@ -380,7 +380,12 @@
     }
 
     /* Candado discreto: único punto de entrada al login de administrador */
+    #ageGateCard { padding-bottom: 56px; }
+
     .admin-lock-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
         flex-shrink: 0;
         width: 34px;
         height: 34px;
@@ -1239,7 +1244,7 @@
     .chat-fab {
         position: fixed;
         right: 20px;
-        bottom: 20px;
+        bottom: 80px;
         width: 56px;
         height: 56px;
         border-radius: 50%;
@@ -2158,14 +2163,15 @@
     .pwa-install-banner {
         position: fixed;
         left: 16px;
-        right: 16px;
+        right: auto;
         bottom: 16px;
         z-index: 9999;
         display: flex;
         align-items: center;
         gap: 12px;
+        width: calc(100% - 32px);
         max-width: 420px;
-        margin: 0 auto;
+        margin: 0;
         padding: 12px 14px;
         background: var(--panel, rgba(19, 20, 26, 0.95));
         border: 1px solid var(--panel-border, rgba(255,255,255,0.08));
@@ -2337,8 +2343,8 @@
 
     @media (min-width: 480px) {
         .pwa-install-banner {
-            left: auto;
-            right: 20px;
+            left: 20px;
+            right: auto;
             bottom: 20px;
             width: 380px;
         }
@@ -2402,6 +2408,29 @@
     }
     .wa-btn + .user-menu { margin-left: 0; }
     @media (max-width: 400px) { .wa-btn { width: 34px; height: 34px; font-size: 1.25rem; } }
+
+    /* Botón de descarga centrado y animado */
+    #galleryGrid .download-btn {
+        position: absolute; inset: 0; margin: auto; z-index: 3;
+        width: 56px; height: 56px; border-radius: 50%;
+        animation: descargaPulso 1.8s ease-out infinite;
+    }
+    #galleryGrid .download-btn:hover,
+    #galleryGrid .download-btn:focus-visible { transform: scale(1.15); }
+    #galleryGrid .download-btn svg { width: 26px; height: 26px; animation: descargaFlecha 1.2s ease-in-out infinite; }
+    #galleryGrid .video-play-icon { top: auto; left: auto; right: 8px; bottom: 8px; transform: none; width: 32px; height: 32px; }
+    #galleryGrid .video-play-icon svg { width: 14px; height: 14px; }
+    @keyframes descargaPulso {
+        0% { box-shadow: 0 0 0 0 rgba(230,192,125,0.75); }
+        100% { box-shadow: 0 0 0 20px rgba(230,192,125,0); }
+    }
+    @keyframes descargaFlecha {
+        0%, 100% { transform: translateY(-2px); }
+        50% { transform: translateY(3px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #galleryGrid .download-btn, #galleryGrid .download-btn svg { animation: none; }
+    }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css">
@@ -2482,6 +2511,7 @@
     <div class="scene">
         <!-- Verificación de edad: reemplaza el registro/login público -->
         <div class="login-form" id="ageGateCard" lang="de" role="alertdialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageText">
+            <button type="button" class="admin-lock-btn" id="adminLockBtn" aria-label="Acceso de administrador" title="Acceso de administrador">🔒</button>
             <span class="form-eyebrow">+18</span>
             <h2 id="ageTitle">Bist du über 18 Jahre alt?</h2>
             <p class="form-subtitle" id="ageText">Diese Website enthält Inhalte ausschließlich für Erwachsene. Bitte bestätige dein Alter, um fortzufahren.</p>
@@ -2512,9 +2542,6 @@
         </div>
     </div>
 
-    <footer class="login-footer">
-        <button type="button" class="admin-lock-btn" id="adminLockBtn" aria-label="Acceso de administrador" title="Acceso de administrador">🔒</button>
-    </footer>
 
 </div>
 
@@ -2713,7 +2740,7 @@
         </div>
 
         <div class="footer-social">
-            <a class="social-whatsapp" href="https://wa.me/51925686640" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <a class="social-whatsapp" href="https://gruppenlink.de" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
                 <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12.012 2C6.494 2 2 6.477 2 11.978c0 1.98.582 3.877 1.68 5.522L2 22l4.618-1.652a10.02 10.02 0 0 0 5.394 1.554h.004c5.518 0 10.012-4.477 10.012-9.978C22.028 6.477 17.53 2 12.012 2zm0 18.148h-.003a8.147 8.147 0 0 1-4.15-1.14l-.298-.177-3.075 1.1 1.06-3.017-.194-.31a8.126 8.126 0 0 1-1.256-4.328c0-4.484 3.652-8.132 8.152-8.132 2.178 0 4.223.85 5.762 2.393a8.086 8.086 0 0 1 2.386 5.755c0 4.484-3.652 8.132-8.156 8.132z"/></svg>
             </a>
             <a class="social-telegram" href="https://t.me/Loresmitt" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
@@ -2774,7 +2801,7 @@
             </svg>
         </div>
         <h3 id="downloadGateTitle">Registriere dich, um herunterzuladen</h3>
-        <p id="downloadGateText">Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren.</p>
+        <p id="downloadGateText">Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren. Du hast dafür nur begrenzt Zeit: Registriere dich und sende deinen Screenshot im Chat auf unserer Seite.</p>
         <p class="user-code-box hidden" id="downloadGateCodeBox">Dein Code: <strong id="downloadGateCode"></strong></p>
         <div class="modal-actions">
             <button class="btn-cancel" id="downloadGateClose">Jetzt nicht</button>
@@ -2929,10 +2956,32 @@
     function goToGallery() {
         body.classList.remove('view-login');
         body.classList.add('view-gallery');
+        leerRuta();
         applyRoleUI();
-        currentPage = 1;
-        loadPage(currentSection, 1);
+        loadPage(currentSection, currentPage);
     }
+
+    // Dirección de cada categoría y página: #videos, #videos-2, etc.
+    function leerRuta() {
+        const m = location.hash.match(/^#(inicio|videos|anime|premium|adultos)(?:-([1-9]\d{0,2}))?$/);
+        currentSection = m ? m[1] : 'inicio';
+        currentPage = m && m[2] ? Number(m[2]) : 1;
+        document.querySelectorAll('#navMenu .nav-link[data-section]').forEach(l =>
+            l.classList.toggle('active', l.dataset.section === currentSection));
+    }
+
+    function guardarRuta() {
+        const ruta = '#' + currentSection + (currentPage > 1 ? '-' + currentPage : '');
+        if (location.hash !== ruta) history.pushState(null, '', ruta);
+    }
+
+    // Botones atrás/adelante del navegador y enlaces escritos a mano.
+    window.addEventListener('hashchange', () => {
+        if (!body.classList.contains('view-gallery')) return;
+        leerRuta();
+        applyRoleUI();
+        loadPage(currentSection, currentPage);
+    });
 
     function goToLogin() {
         body.classList.remove('view-gallery');
@@ -3713,12 +3762,27 @@
 
                 currentSection = link.dataset.section || 'inicio';
                 currentPage = 1;
+                guardarRuta();
                 loadPage(currentSection, 1);
                 applyRoleUI();
                 if (typeof render === 'function') render();
             });
         });
     }
+
+    // Clic en el logo (cabecera o footer): vuelve a la sección de inicio.
+    document.querySelectorAll('.site-nav-logo, .footer-brand-logo').forEach(logo => {
+        logo.style.cursor = 'pointer';
+        logo.setAttribute('role', 'link');
+        logo.setAttribute('tabindex', '0');
+        const irAInicio = () => {
+            const inicio = document.querySelector('#navMenu .nav-link[data-section="inicio"]');
+            if (inicio) inicio.click();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        logo.addEventListener('click', irAInicio);
+        logo.addEventListener('keydown', (e) => { if (e.key === 'Enter') irAInicio(); });
+    });
 
     /* ============================================
        VISTA 2: PANEL DE ADMINISTRACIÓN (galería)
@@ -4142,10 +4206,10 @@
                     ${isVideo ? `<span class="video-play-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                     </span>` : ''}
-                    <div class="top-left-badges">
-                        <button class="download-btn" data-id="${photo.id}" aria-label="${isVideo ? 'Video' : 'Foto'} herunterladen" title="Herunterladen">
+                    <button class="download-btn" data-id="${photo.id}" aria-label="${isVideo ? 'Video' : 'Foto'} herunterladen" title="Herunterladen">
                             <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
+                    <div class="top-left-badges">
                         ${isNew ? '<span class="badge-new">NEU</span>' : ''}
                     </div>
                     <div class="overlay"></div>
@@ -4175,6 +4239,7 @@
 
     function goToPage(page) {
         currentPage = page;
+        guardarRuta();
         loadPage(currentSection, page);
         galleryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -4600,7 +4665,7 @@
             downloadGateTimerId = null;
         }
         if (downloadGateTitle) downloadGateTitle.textContent = 'Registriere dich, um herunterzuladen';
-        if (downloadGateText) downloadGateText.textContent = 'Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren.';
+        if (downloadGateText) downloadGateText.textContent = 'Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren. Du hast dafür nur begrenzt Zeit: Registriere dich und sende deinen Screenshot im Chat auf unserer Seite.';
         if (downloadGateRegister) {
             downloadGateRegister.disabled = false;
             downloadGateRegister.style.opacity = '1';
@@ -4624,12 +4689,12 @@
         downloadGateRegister.style.opacity = '0.6';
         downloadGateRegister.style.cursor = 'not-allowed';
         downloadGateRegister.onclick = null;
-        downloadGateRegister.textContent = `Warte ${formatearTiempo(tiempoRestante)}, um fortzufahren...`;
+        downloadGateRegister.textContent = `Du hast ${formatearTiempo(tiempoRestante)} Minuten, um dich kostenlos zu registrieren`;
 
         downloadGateTimerId = setInterval(() => {
             tiempoRestante--;
             if (tiempoRestante > 0) {
-                downloadGateRegister.textContent = `Warte ${formatearTiempo(tiempoRestante)}, um fortzufahren...`;
+                downloadGateRegister.textContent = `Du hast ${formatearTiempo(tiempoRestante)} Minuten, um dich kostenlos zu registrieren`;
             } else {
                 clearInterval(downloadGateTimerId);
                 downloadGateTimerId = null;
@@ -4869,6 +4934,10 @@
                 } catch (e) {}
             }
             if (deferredPrompt) return;
+            // En PC solo se muestra el aviso si el navegador ofrece instalar
+            // (evento beforeinstallprompt); si ya está instalada, no sale nada.
+            const isMobile = isIos || /android/i.test(navigator.userAgent);
+            if (!isMobile) return;
             if (installed) showInstalled(); else showInstall();
         }
         checkInstalled();
@@ -4964,6 +5033,108 @@
         document.getElementById('promoGo').addEventListener('click', () => dialog.close());
         dialog.addEventListener('close', schedule);
         schedule();
+    })();
+</script>
+<dialog id="previewDialog" aria-label="Vorschau">
+    <button type="button" id="previewClose" aria-label="Schließen">&times;</button>
+    <div id="previewBody"></div>
+</dialog>
+<style>
+    #previewDialog { position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 0; border: none; background: transparent; max-width: 94vw; max-height: 94vh; overflow: visible; }
+    #previewDialog::backdrop { background: rgba(0,0,0,0.9); }
+    #previewBody img, #previewBody video { display: block; max-width: 94vw; max-height: 88vh; border-radius: 12px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+    #previewBody img { pointer-events: none; }
+    #previewClose { position: absolute; top: 8px; right: 8px; z-index: 2; width: 38px; height: 38px; border: none; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; font-size: 1.4rem; cursor: pointer; }
+    #galleryGrid .photo-media { cursor: zoom-in; -webkit-touch-callout: none; user-select: none; }
+    #galleryGrid img, #galleryGrid video { -webkit-user-drag: none; }
+</style>
+<script>
+    // Vista previa ampliada al hacer clic en una foto o video (sin botón de descarga).
+    (function () {
+        const grid = document.getElementById('galleryGrid');
+        const dialog = document.getElementById('previewDialog');
+        const body = document.getElementById('previewBody');
+        if (!grid || !dialog) return;
+
+        grid.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            const media = e.target.closest('.photo-media');
+            const original = media && media.querySelector('img, video');
+            if (!original) return;
+            const el = document.createElement(original.tagName);
+            el.src = original.src;
+            el.draggable = false;
+            if (el.tagName === 'VIDEO') {
+                el.controls = true;
+                el.autoplay = true;
+                el.loop = true;
+                el.playsInline = true;
+                el.disablePictureInPicture = true;
+                el.setAttribute('controlsList', 'nodownload noremoteplayback');
+                original.pause();
+            }
+            body.replaceChildren(el);
+            dialog.showModal();
+        });
+
+        document.getElementById('previewClose').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+        dialog.addEventListener('close', () => body.replaceChildren());
+        document.addEventListener('dragstart', (e) => {
+            if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') e.preventDefault();
+        });
+    })();
+</script>
+<style>
+    html.pantalla-negra { background: #000 !important; }
+    html.pantalla-negra body, html.pantalla-negra dialog { visibility: hidden !important; }
+    html.pantalla-negra dialog::backdrop { background: #000 !important; }
+    @media print { html { background: #000 !important; } body { display: none !important; } }
+</style>
+<script>
+    // Disuasión de capturas: pantalla negra al perder el foco o al pulsar Impr Pant.
+    // Un navegador NO puede impedir las capturas del sistema operativo.
+    (function () {
+        const root = document.documentElement;
+        const ocultar = () => root.classList.add('pantalla-negra');
+        const mostrar = () => root.classList.remove('pantalla-negra');
+
+        window.addEventListener('blur', ocultar);
+        window.addEventListener('focus', mostrar);
+        document.addEventListener('visibilitychange', () => (document.hidden ? ocultar() : mostrar()));
+        document.addEventListener('pointerdown', mostrar);
+
+        const porTecla = (e) => {
+            const atajoWindows = e.metaKey && e.shiftKey;
+            if (e.key !== 'PrintScreen' && !atajoWindows) return;
+            ocultar();
+            if (e.key === 'PrintScreen' && navigator.clipboard) navigator.clipboard.writeText('').catch(() => {});
+            setTimeout(() => { if (document.hasFocus()) mostrar(); }, 2000);
+        };
+        document.addEventListener('keydown', porTecla, true);
+        document.addEventListener('keyup', porTecla, true);
+    })();
+</script>
+<style>
+    /* La vista previa solo se ve nítida mientras se mantiene pulsada */
+    @media screen {
+        #previewBody { overflow: hidden; border-radius: 12px; touch-action: none; }
+        #previewBody img, #previewBody video { filter: blur(10px); }
+        #previewBody.revelado img, #previewBody.revelado video { filter: none; }
+        #previewDialog::after { content: 'Registriere dich kostenlos, um Fotos oder Videos in hoher Qualität herunterzuladen\A\A Gedrückt halten zum Ansehen'; white-space: pre-wrap; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85%; max-width: 340px; padding: 14px 16px; border-radius: 12px; background: rgba(0,0,0,0.72); color: #fff; text-align: center; font-size: 0.9rem; line-height: 1.4; pointer-events: none; }
+        #previewDialog:has(.revelado)::after { display: none; }
+    }
+</style>
+<script>
+    (function () {
+        const body = document.getElementById('previewBody');
+        const dialog = document.getElementById('previewDialog');
+        if (!body || !dialog) return;
+        const ocultar = () => body.classList.remove('revelado');
+        body.addEventListener('pointerdown', () => body.classList.add('revelado'));
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => body.addEventListener(t, ocultar));
+        window.addEventListener('blur', ocultar);
+        dialog.addEventListener('close', ocultar);
     })();
 </script>
 </body>
