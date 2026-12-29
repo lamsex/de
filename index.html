@@ -1244,7 +1244,7 @@
     .chat-fab {
         position: fixed;
         right: 20px;
-        bottom: 80px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         width: 56px;
         height: 56px;
         border-radius: 50%;
@@ -1637,7 +1637,7 @@
     .site-footer-inner {
         max-width: 1180px;
         margin: 0 auto;
-        padding: 40px 30px 34px;
+        padding: 40px 30px 96px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -1739,7 +1739,7 @@
     }
 
     @media (max-width: 520px) {
-        .site-footer-inner { padding: 32px 20px 26px; }
+        .site-footer-inner { padding: 32px 20px 92px; }
         .footer-social a { width: 40px; height: 40px; }
     }
 
