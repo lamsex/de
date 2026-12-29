@@ -3501,8 +3501,6 @@
         chatCurrentUid = uid;
         chatIsAdminView = !!opts.isAdminView;
 
-        await ensureChatDoc(uid, opts.meta);
-
         if (chatModalTitle) chatModalTitle.textContent = chatIsAdminView ? (opts.meta && (opts.meta.username || opts.meta.email) || 'Benutzer') : 'Chat mit dem Administrator';
         if (chatModalSubtitle) chatModalSubtitle.textContent = chatIsAdminView ? 'Private Unterhaltung' : 'Schreib uns, wenn du Fragen zu deiner Registrierung oder deinem Download hast.';
 
@@ -3515,10 +3513,20 @@
             chatTargetUserUnsub = null;
         }
 
+        // La ventana se abre al instante; la conexión sigue en segundo plano.
+        if (chatMessagesEl) chatMessagesEl.innerHTML = '';
+        if (chatBackdrop) chatBackdrop.classList.add('visible');
+
+        try {
+            await ensureChatDoc(uid, opts.meta);
+        } catch (err) {
+            console.warn('No se pudo preparar el chat:', err);
+        }
+        // El usuario pudo cerrar el chat o abrir otro mientras tanto
+        if (chatCurrentUid !== uid) return;
+
         subscribeToChatMessages(uid);
         markChatRead(uid, chatIsAdminView);
-
-        if (chatBackdrop) chatBackdrop.classList.add('visible');
     }
 
     function closeChat() {
