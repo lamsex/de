@@ -9,7 +9,7 @@
   "background_color": "#0b0b0e",
   "theme_color": "#0b0b0e",
   "related_applications": [
-    { "platform": "webapp", "url": "https://TU-DOMINIO/manifest.json" }
+    { "platform": "webapp", "url": "https://lamsex.github.io/de/manifest.json" }
   ],
   "icons": [
     {
