@@ -4989,20 +4989,22 @@
 <script>
     /* Contador simulado: oscila alrededor de 17468 (no mide visitas reales) */
     (function () {
-        const BASE = 17468;    // número central
-        const RANGO = 150;     // máximo que se aleja hacia arriba o abajo
+        const BASE = 17468;   // número normal (inicio de cada día)
+        const META = 18200;   // número al que llega al final del día
         const el = document.getElementById('onlineCount');
         if (!el) return;
-        let actual = BASE;
 
         function actualizar() {
-            const cambio = Math.floor(Math.random() * 25) - 12;  // de -12 a +12
-            const regreso = Math.round((BASE - actual) * 0.08);  // tira hacia la base
-            actual = Math.min(BASE + RANGO, Math.max(BASE - RANGO, actual + cambio + regreso));
-            el.textContent = actual.toLocaleString('de-DE');
+            const ahora = new Date();
+            const inicio = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+            const fin = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1);
+            const avance = (ahora - inicio) / (fin - inicio); // 0 a 1 durante el día
+            const variacion = Math.floor(Math.random() * 25) - 12; // de -12 a +12
+            const valor = Math.round(BASE + (META - BASE) * avance) + variacion;
+            el.textContent = Math.min(META, Math.max(BASE, valor)).toLocaleString('de-DE');
             setTimeout(actualizar, 2000 + Math.random() * 2000); // cada 2 a 4 s
         }
-        setTimeout(actualizar, 2000);
+        actualizar();
     })();
 </script>
 <dialog class="promo-dialog" id="promoDialog" aria-labelledby="promoTitle">
