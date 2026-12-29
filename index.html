@@ -4906,13 +4906,6 @@
             showBanner();
         }
 
-        function showInstalled() {
-            banner.classList.add('pwa-already-installed');
-            bannerTitle.textContent = 'Die App ist bereits installiert';
-            bannerSubtitle.textContent = 'Öffne sie über das Symbol auf deinem Startbildschirm';
-            showBanner();
-        }
-
         // El navegador solo lanza este evento si la app NO está instalada.
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -4922,25 +4915,16 @@
 
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
-            showInstalled();
+            hideBanner();
         });
 
-        // Comprobación real de instalación (Chrome en Android).
-        async function checkInstalled() {
-            let installed = false;
-            if (navigator.getInstalledRelatedApps) {
-                try {
-                    installed = (await navigator.getInstalledRelatedApps()).length > 0;
-                } catch (e) {}
-            }
-            if (deferredPrompt) return;
-            // En PC solo se muestra el aviso si el navegador ofrece instalar
-            // (evento beforeinstallprompt); si ya está instalada, no sale nada.
-            const isMobile = isIos || /android/i.test(navigator.userAgent);
-            if (!isMobile) return;
-            if (installed) showInstalled(); else showInstall();
-        }
-        checkInstalled();
+        // En Android y PC el aviso depende solo de beforeinstallprompt:
+        // si la app ya está instalada, el navegador no lo lanza.
+        // iOS no tiene ese evento, así que ahí se muestran instrucciones
+        // hasta que el usuario cierre el aviso una vez.
+        let iosDismissed = false;
+        try { iosDismissed = localStorage.getItem('pwa_ios_dismissed') === '1'; } catch (e) {}
+        if (isIos && !iosDismissed) showInstall();
 
         // Instrucciones manuales cuando no hay instalación automática.
         function openSheet() {
@@ -4970,6 +4954,7 @@
 
         btnClose.addEventListener('click', () => {
             dismissedThisVisit = true;
+            if (isIos) { try { localStorage.setItem('pwa_ios_dismissed', '1'); } catch (e) {} }
             hideBanner();
         });
 
