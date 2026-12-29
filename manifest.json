@@ -1,7 +1,7 @@
 {
-  "name": "Lampsex",
-  "short_name": "Lampsex",
-  "description": "Lampsex",
+  "name": "LamSex",
+  "short_name": "LamSex",
+  "description": "LamSex",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
